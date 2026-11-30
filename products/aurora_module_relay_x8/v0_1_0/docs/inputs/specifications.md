@@ -486,7 +486,7 @@ The Relay Module (Slave) shall turn ON the relay driver 1 when CORE (Master) sen
 
 | Setting                  | Value (HEX)                          |
 | ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
+| Slave Address            | 01 |
 | Function Code            | 05 |
 | Coil Address - High Byte | 00 |
 | Coil Address - Low Byte  | 00 |
@@ -523,7 +523,7 @@ The Relay Module (Slave) shall turn ON the relay driver 2 when CORE (Master) sen
 
 | Setting                  | Value (HEX)                          |
 | ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
+| Slave Address            | 01 |
 | Function Code            | 05 |
 | Coil Address - High Byte | 00 |
 | Coil Address - Low Byte  | 01 |
@@ -563,7 +563,7 @@ The Relay Module (Slave) shall turn ON the relay driver 3 when CORE (Master) sen
 
 | Setting                  | Value (HEX)                          |
 | ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
+| Slave Address            | 01 |
 | Function Code            | 05 |
 | Coil Address - High Byte | 00 |
 | Coil Address - Low Byte  | 02 |
@@ -603,7 +603,7 @@ The Relay Module (Slave) shall turn ON the relay driver 4 when CORE (Master) sen
 
 | Setting                  | Value (HEX)                          |
 | ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
+| Slave Address            | 01 |
 | Function Code            | 05 |
 | Coil Address - High Byte | 00 |
 | Coil Address - Low Byte  | 03 |
@@ -643,7 +643,7 @@ The Relay Module (Slave) shall turn ON the relay driver 5 when CORE (Master) sen
 
 | Setting                  | Value (HEX)                          |
 | ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
+| Slave Address            | 01 |
 | Function Code            | 05 |
 | Coil Address - High Byte | 00 |
 | Coil Address - Low Byte  | 04 |
@@ -683,7 +683,7 @@ The Relay Module (Slave) shall turn ON the relay driver 6 when CORE (Master) sen
 
 | Setting                  | Value (HEX)                          |
 | ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
+| Slave Address            | 01 |
 | Function Code            | 05 |
 | Coil Address - High Byte | 00 |
 | Coil Address - Low Byte  | 05 |
@@ -723,7 +723,7 @@ The Relay Module (Slave) shall turn ON the relay driver 7 when CORE (Master) sen
 
 | Setting                  | Value (HEX)                          |
 | ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
+| Slave Address            | 01 |
 | Function Code            | 05 |
 | Coil Address - High Byte | 00 |
 | Coil Address - Low Byte  | 06 |
@@ -763,7 +763,7 @@ The Relay Module (Slave) shall turn ON the relay driver 8 when CORE (Master) sen
 
 | Setting                  | Value (HEX)                          |
 | ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
+| Slave Address            | 01 |
 | Function Code            | 05 |
 | Coil Address - High Byte | 00 |
 | Coil Address - Low Byte  | 07 |
@@ -807,7 +807,7 @@ The Relay Module (Slave) shall turn OFF the relay driver 1 when CORE (Master) se
 
 | Setting                  | Value (HEX)                          |
 | ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
+| Slave Address            | 01 |
 | Function Code            | 05 |
 | Coil Address - High Byte | 00 |
 | Coil Address - Low Byte  | 00 |
@@ -848,7 +848,7 @@ The Relay Module (Slave) shall turn OFF the relay driver 2 when CORE (Master) se
 
 | Setting                  | Value (HEX)                          |
 | ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
+| Slave Address            | 01 |
 | Function Code            | 05 |
 | Coil Address - High Byte | 00 |
 | Coil Address - Low Byte  | 01 |
@@ -889,7 +889,7 @@ The Relay Module (Slave) shall turn OFF the relay driver 3 when CORE (Master) se
 
 | Setting                  | Value (HEX)                          |
 | ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
+| Slave Address            | 01 |
 | Function Code            | 05 |
 | Coil Address - High Byte | 00 |
 | Coil Address - Low Byte  | 02 |
@@ -930,7 +930,7 @@ The Relay Module (Slave) shall turn OFF the relay driver 4 when CORE (Master) se
 
 | Setting                  | Value (HEX)                          |
 | ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
+| Slave Address            | 01 |
 | Function Code            | 05 |
 | Coil Address - High Byte | 00 |
 | Coil Address - Low Byte  | 03 |
@@ -971,7 +971,7 @@ The Relay Module (Slave) shall turn OFF the relay driver 5 when CORE (Master) se
 
 | Setting                  | Value (HEX)                          |
 | ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
+| Slave Address            | 01 |
 | Function Code            | 05 |
 | Coil Address - High Byte | 00 |
 | Coil Address - Low Byte  | 04 |
@@ -1012,7 +1012,7 @@ The Relay Module (Slave) shall turn OFF the relay driver 6 when CORE (Master) se
 
 | Setting                  | Value (HEX)                          |
 | ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
+| Slave Address            | 01 |
 | Function Code            | 05 |
 | Coil Address - High Byte | 00 |
 | Coil Address - Low Byte  | 05 |
@@ -1053,7 +1053,7 @@ The Relay Module (Slave) shall turn OFF the relay driver 7 when CORE (Master) se
 
 | Setting                  | Value (HEX)                          |
 | ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
+| Slave Address            | 01 |
 | Function Code            | 05 |
 | Coil Address - High Byte | 00 |
 | Coil Address - Low Byte  | 06 |
@@ -1094,7 +1094,7 @@ The Relay Module (Slave) shall turn OFF the relay driver 8 when CORE (Master) se
 
 | Setting                  | Value (HEX)                          |
 | ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
+| Slave Address            | 01 |
 | Function Code            | 05 |
 | Coil Address - High Byte | 00 |
 | Coil Address - Low Byte  | 07 |
@@ -1528,77 +1528,46 @@ The complete response data frame is: 01 04 02 00 06 39 32
 
 #### 1.3.2.1 CORE Read Status Relay Driver 1
 
-CORE (Master) shall request to the Realy Module (Slave) the GPIO output state of Relay Driver 1 by sending the following message.
+CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 1 by sending the following message.
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-| Setting                           | Value (HEX)                          |
+| Field                             | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 01 |
 | Function Code                     | 01 |
 | Starting Address - High Byte      | 00 |
 | Starting Address - Low Byte       | 00 |
-| Quantity of Registers - High Byte | 00 |
-| Quantity of Registers - Low Byte  | 01 |
+| Quantity of Coils - High Byte     | 00 |
+| Quantity of Coils - Low Byte      | 01 |
 | CRC-16 - High Byte                | CA |
 | CRC-16 - Low Byte                 | FD  |
 
-The complete response data frame is: 01 01 00 00 00 01 FD CA
+The complete response data frame is: 1 1 0 0 0 1 FD CA
 
-The Relay Module (Slave) shall respond to CORE (Master) with the GPIO output state of Relay Driver 1 (0 or 1) using the following message.
-
-
-
-
-
-
-
-
-
-
-
+The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 1 using the following message.
 
 
 
 
 | Setting                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
-| Slave Address                     | 01 |
-| Function Code                     | 01 |
-| Byte Count                        | 02 |
-| Register Data - High Byte         | 00 |
+| Slave Address                     | 1 |
+| Function Code                     | 1 |
+| Byte Count                        | 1 |
+| Register Data - High Byte         | XX |
 | Register Data - Low Byte          | XX |
 | CRC-16 - High Byte                | XX |
 | CRC-16 - Low Byte                 | XX  |
 
-The complete response data frame is: 01 01 02 00 XX XX XX
+The complete response data frame is: 1 1 1 XX XX XX XX
 
 ---
 
 #### 1.3.2.2 CORE Read Status Relay Driver 2
 
-CORE (Master) shall request to the Realy Module (Slave) the GPIO output state of Relay Driver 2 by sending the following message.
+CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 2 by sending the following message.
 
 
 
@@ -1606,64 +1575,41 @@ CORE (Master) shall request to the Realy Module (Slave) the GPIO output state of
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-| Setting                           | Value (HEX)                          |
+| Field                             | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 01 |
 | Function Code                     | 01 |
 | Starting Address - High Byte      | 00 |
 | Starting Address - Low Byte       | 01 |
-| Quantity of Registers - High Byte | 00 |
-| Quantity of Registers - Low Byte  | 01 |
+| Quantity of Coils - High Byte     | 00 |
+| Quantity of Coils - Low Byte      | 01 |
 | CRC-16 - High Byte                | 0A |
 | CRC-16 - Low Byte                 | AC  |
 
-The complete response data frame is: 01 01 00 01 00 01 AC 0A
+The complete response data frame is: 1 1 0 1 0 1 AC 0A
 
-The Relay Module (Slave) shall respond to CORE (Master) with the GPIO output state of Relay Driver 2 (0 or 1) using the following message.
-
-
-
-
-
-
-
-
-
-
-
-
+The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 2 using the following message.
 
 
 
 
 | Setting                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
-| Slave Address                     | 01 |
-| Function Code                     | 01 |
-| Byte Count                        | 02 |
-| Register Data - High Byte         | 00 |
+| Slave Address                     | 1 |
+| Function Code                     | 1 |
+| Byte Count                        | 1 |
+| Register Data - High Byte         | XX |
 | Register Data - Low Byte          | XX |
 | CRC-16 - High Byte                | XX |
 | CRC-16 - Low Byte                 | XX  |
 
-The complete response data frame is: 01 01 02 00 XX XX XX
+The complete response data frame is: 1 1 1 XX XX XX XX
 
 ---
 
 #### 1.3.2.3 CORE Read Status Relay Driver 3
 
-CORE (Master) shall request to the Realy Module (Slave) the GPIO output state of Relay Driver 3 by sending the following message.
+CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 3 by sending the following message.
 
 
 
@@ -1671,44 +1617,20 @@ CORE (Master) shall request to the Realy Module (Slave) the GPIO output state of
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-| Setting                           | Value (HEX)                          |
+| Field                             | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 01 |
 | Function Code                     | 01 |
 | Starting Address - High Byte      | 00 |
 | Starting Address - Low Byte       | 02 |
-| Quantity of Registers - High Byte | 00 |
-| Quantity of Registers - Low Byte  | 01 |
+| Quantity of Coils - High Byte     | 00 |
+| Quantity of Coils - Low Byte      | 01 |
 | CRC-16 - High Byte                | 0A |
 | CRC-16 - Low Byte                 | 5C  |
 
-The complete response data frame is: 01 01 00 02 00 01 5C 0A
+The complete response data frame is: 1 1 0 2 0 1 5C 0A
 
-The Relay Module (Slave) shall respond to CORE (Master) with the GPIO output state of Relay Driver 3 (0 or 1) using the following message.
-
-
-
-
-
-
-
-
-
-
-
-
+The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 3 using the following message.
 
 
 
@@ -1716,21 +1638,21 @@ The Relay Module (Slave) shall respond to CORE (Master) with the GPIO output sta
 
 | Setting                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
-| Slave Address                     | 01 |
-| Function Code                     | 01 |
-| Byte Count                        | 02 |
-| Register Data - High Byte         | 00 |
+| Slave Address                     | 1 |
+| Function Code                     | 1 |
+| Byte Count                        | 1 |
+| Register Data - High Byte         | XX |
 | Register Data - Low Byte          | XX |
 | CRC-16 - High Byte                | XX |
 | CRC-16 - Low Byte                 | XX  |
 
-The complete response data frame is: 01 01 02 00 XX XX XX
+The complete response data frame is: 1 1 1 XX XX XX XX
 
 ---
 
 #### 1.3.2.4 CORE Read Status Relay Driver 4
 
-CORE (Master) shall request to the Realy Module (Slave) the GPIO output state of Relay Driver 4 by sending the following message.
+CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 4 by sending the following message.
 
 
 
@@ -1738,44 +1660,20 @@ CORE (Master) shall request to the Realy Module (Slave) the GPIO output state of
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-| Setting                           | Value (HEX)                          |
+| Field                             | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 01 |
 | Function Code                     | 01 |
 | Starting Address - High Byte      | 00 |
 | Starting Address - Low Byte       | 03 |
-| Quantity of Registers - High Byte | 00 |
-| Quantity of Registers - Low Byte  | 01 |
+| Quantity of Coils - High Byte     | 00 |
+| Quantity of Coils - Low Byte      | 01 |
 | CRC-16 - High Byte                | CA |
 | CRC-16 - Low Byte                 | 0D  |
 
-The complete response data frame is: 01 01 00 03 00 01 0D CA
+The complete response data frame is: 1 1 0 3 0 1 0D CA
 
-The Relay Module (Slave) shall respond to CORE (Master) with the GPIO output state of Relay Driver 4 (0 or 1) using the following message.
-
-
-
-
-
-
-
-
-
-
-
-
+The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 4 using the following message.
 
 
 
@@ -1783,21 +1681,21 @@ The Relay Module (Slave) shall respond to CORE (Master) with the GPIO output sta
 
 | Setting                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
-| Slave Address                     | 01 |
-| Function Code                     | 01 |
-| Byte Count                        | 02 |
-| Register Data - High Byte         | 00 |
+| Slave Address                     | 1 |
+| Function Code                     | 1 |
+| Byte Count                        | 1 |
+| Register Data - High Byte         | XX |
 | Register Data - Low Byte          | XX |
 | CRC-16 - High Byte                | XX |
 | CRC-16 - Low Byte                 | XX  |
 
-The complete response data frame is: 01 01 02 00 XX XX XX
+The complete response data frame is: 1 1 1 XX XX XX XX
 
 ---
 
 #### 1.3.2.5 CORE Read Status Relay Driver 5
 
-CORE (Master) shall request to the Realy Module (Slave) the GPIO output state of Relay Driver 5 by sending the following message.
+CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 5 by sending the following message.
 
 
 
@@ -1805,44 +1703,20 @@ CORE (Master) shall request to the Realy Module (Slave) the GPIO output state of
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-| Setting                           | Value (HEX)                          |
+| Field                             | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 01 |
 | Function Code                     | 01 |
 | Starting Address - High Byte      | 00 |
 | Starting Address - Low Byte       | 04 |
-| Quantity of Registers - High Byte | 00 |
-| Quantity of Registers - Low Byte  | 01 |
+| Quantity of Coils - High Byte     | 00 |
+| Quantity of Coils - Low Byte      | 01 |
 | CRC-16 - High Byte                | 0B |
 | CRC-16 - Low Byte                 | BC  |
 
-The complete response data frame is: 01 01 00 04 00 01 BC 0B
+The complete response data frame is: 1 1 0 4 0 1 BC 0B
 
-The Relay Module (Slave) shall respond to CORE (Master) with the GPIO output state of Relay Driver 5 (0 or 1) using the following message.
-
-
-
-
-
-
-
-
-
-
-
-
+The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 5 using the following message.
 
 
 
@@ -1850,21 +1724,21 @@ The Relay Module (Slave) shall respond to CORE (Master) with the GPIO output sta
 
 | Setting                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
-| Slave Address                     | 01 |
-| Function Code                     | 01 |
-| Byte Count                        | 02 |
-| Register Data - High Byte         | 00 |
+| Slave Address                     | 1 |
+| Function Code                     | 1 |
+| Byte Count                        | 1 |
+| Register Data - High Byte         | XX |
 | Register Data - Low Byte          | XX |
 | CRC-16 - High Byte                | XX |
 | CRC-16 - Low Byte                 | XX  |
 
-The complete response data frame is: 01 01 02 00 XX XX XX
+The complete response data frame is: 1 1 1 XX XX XX XX
 
 ---
 
 #### 1.3.2.6 CORE Read Status Relay Driver 6
 
-CORE (Master) shall request to the Realy Module (Slave) the GPIO output state of Relay Driver 6 by sending the following message.
+CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 6 by sending the following message.
 
 
 
@@ -1872,44 +1746,20 @@ CORE (Master) shall request to the Realy Module (Slave) the GPIO output state of
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-| Setting                           | Value (HEX)                          |
+| Field                             | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 01 |
 | Function Code                     | 01 |
 | Starting Address - High Byte      | 00 |
 | Starting Address - Low Byte       | 05 |
-| Quantity of Registers - High Byte | 00 |
-| Quantity of Registers - Low Byte  | 01 |
+| Quantity of Coils - High Byte     | 00 |
+| Quantity of Coils - Low Byte      | 01 |
 | CRC-16 - High Byte                | CB |
 | CRC-16 - Low Byte                 | ED  |
 
-The complete response data frame is: 01 01 00 05 00 01 ED CB
+The complete response data frame is: 1 1 0 5 0 1 ED CB
 
-The Relay Module (Slave) shall respond to CORE (Master) with the GPIO output state of Relay Driver 6 (0 or 1) using the following message.
-
-
-
-
-
-
-
-
-
-
-
-
+The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 6 using the following message.
 
 
 
@@ -1917,21 +1767,21 @@ The Relay Module (Slave) shall respond to CORE (Master) with the GPIO output sta
 
 | Setting                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
-| Slave Address                     | 01 |
-| Function Code                     | 01 |
-| Byte Count                        | 02 |
-| Register Data - High Byte         | 00 |
+| Slave Address                     | 1 |
+| Function Code                     | 1 |
+| Byte Count                        | 1 |
+| Register Data - High Byte         | XX |
 | Register Data - Low Byte          | XX |
 | CRC-16 - High Byte                | XX |
 | CRC-16 - Low Byte                 | XX  |
 
-The complete response data frame is: 01 01 02 00 XX XX XX
+The complete response data frame is: 1 1 1 XX XX XX XX
 
 ---
 
 #### 1.3.2.7 CORE Read Status Relay Driver 7
 
-CORE (Master) shall request to the Realy Module (Slave) the GPIO output state of Relay Driver 7 by sending the following message.
+CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 7 by sending the following message.
 
 
 
@@ -1939,44 +1789,20 @@ CORE (Master) shall request to the Realy Module (Slave) the GPIO output state of
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-| Setting                           | Value (HEX)                          |
+| Field                             | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 01 |
 | Function Code                     | 01 |
 | Starting Address - High Byte      | 00 |
 | Starting Address - Low Byte       | 06 |
-| Quantity of Registers - High Byte | 00 |
-| Quantity of Registers - Low Byte  | 01 |
+| Quantity of Coils - High Byte     | 00 |
+| Quantity of Coils - Low Byte      | 01 |
 | CRC-16 - High Byte                | CB |
 | CRC-16 - Low Byte                 | 1D  |
 
-The complete response data frame is: 01 01 00 06 00 01 1D CB
+The complete response data frame is: 1 1 0 6 0 1 1D CB
 
-The Relay Module (Slave) shall respond to CORE (Master) with the GPIO output state of Relay Driver 7 (0 or 1) using the following message.
-
-
-
-
-
-
-
-
-
-
-
-
+The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 7 using the following message.
 
 
 
@@ -1984,21 +1810,21 @@ The Relay Module (Slave) shall respond to CORE (Master) with the GPIO output sta
 
 | Setting                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
-| Slave Address                     | 01 |
-| Function Code                     | 01 |
-| Byte Count                        | 02 |
-| Register Data - High Byte         | 00 |
+| Slave Address                     | 1 |
+| Function Code                     | 1 |
+| Byte Count                        | 1 |
+| Register Data - High Byte         | XX |
 | Register Data - Low Byte          | XX |
 | CRC-16 - High Byte                | XX |
 | CRC-16 - Low Byte                 | XX  |
 
-The complete response data frame is: 01 01 02 00 XX XX XX
+The complete response data frame is: 1 1 1 XX XX XX XX
 
 ---
 
 #### 1.3.2.8 CORE Read Status Relay Driver 8
 
-CORE (Master) shall request to the Realy Module (Slave) the GPIO output state of Relay Driver 8 by sending the following message.
+CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 8 by sending the following message.
 
 
 
@@ -2006,44 +1832,20 @@ CORE (Master) shall request to the Realy Module (Slave) the GPIO output state of
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-| Setting                           | Value (HEX)                          |
+| Field                             | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 01 |
 | Function Code                     | 01 |
 | Starting Address - High Byte      | 00 |
 | Starting Address - Low Byte       | 07 |
-| Quantity of Registers - High Byte | 00 |
-| Quantity of Registers - Low Byte  | 01 |
+| Quantity of Coils - High Byte     | 00 |
+| Quantity of Coils - Low Byte      | 01 |
 | CRC-16 - High Byte                | 0B |
 | CRC-16 - Low Byte                 | 4C  |
 
-The complete response data frame is: 01 01 00 07 00 01 4C 0B
+The complete response data frame is: 1 1 0 7 0 1 4C 0B
 
-The Relay Module (Slave) shall respond to CORE (Master) with the GPIO output state of Relay Driver 8 (0 or 1) using the following message.
-
-
-
-
-
-
-
-
-
-
-
-
+The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 8 using the following message.
 
 
 
@@ -2051,15 +1853,15 @@ The Relay Module (Slave) shall respond to CORE (Master) with the GPIO output sta
 
 | Setting                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
-| Slave Address                     | 01 |
-| Function Code                     | 01 |
-| Byte Count                        | 02 |
-| Register Data - High Byte         | 00 |
+| Slave Address                     | 1 |
+| Function Code                     | 1 |
+| Byte Count                        | 1 |
+| Register Data - High Byte         | XX |
 | Register Data - Low Byte          | XX |
 | CRC-16 - High Byte                | XX |
 | CRC-16 - Low Byte                 | XX  |
 
-The complete response data frame is: 01 01 02 00 XX XX XX
+The complete response data frame is: 1 1 1 XX XX XX XX
 
 ---
 
