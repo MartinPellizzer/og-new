@@ -136,6 +136,13 @@ footer_style = ParagraphStyle(
     textColor=GREY, 
     alignment=TA_RIGHT
 )
+code_style = ParagraphStyle(
+    'code',
+    fontName='Courier',
+    fontSize=8,
+    leading=10,
+    textColor=colors.HexColor("#222222"),
+)
 
 ################################################################################
 # COMPONENTS
@@ -374,6 +381,8 @@ def header_footer(canvas, doc):
 state = ''
 def parse(lines, elements, doc):
     global state
+    code_start = False
+    code_lines = []
     ul_start = False
     ul_items = []
     ol_start = False
@@ -381,6 +390,21 @@ def parse(lines, elements, doc):
     table_start = False
     table_items = []
     for line in lines:
+        # Markdown code blocks
+        if state == '<body>':
+            if line.strip().startswith('```'):
+                if code_start:
+                    code_start = False
+                    code_gen(code_lines, elements)
+                    code_lines = []
+                else:
+                    code_start = True
+                continue
+
+            if code_start:
+                code_lines.append(line.rstrip('\n'))
+                continue
+
         line = line.strip()
         line = line.replace('–', '-')
         line = line.replace('*', '')
@@ -519,6 +543,8 @@ def parse(lines, elements, doc):
         table_start = False
         table_gen(table_items, doc, elements)
         table_items = []
+    if code_start:
+        code_gen(code_lines, elements)
     if lines:
         elements.append(PageBreak())
 
@@ -719,6 +745,26 @@ def cover_parse(lines):
     cover_subtitle_text = subtitle_text
     # print(title_text.strip())
     # quit()
+
+def code_gen(code_lines, elements):
+    code = Preformatted(
+        '\n'.join(code_lines),
+        code_style
+    )
+
+    block = Table([[code]], colWidths=[451.27])
+    block.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor("#F3F4F6")),
+        ('BOX', (0, 0), (-1, -1), 0.5, LIGHT_GREY),
+        ('LEFTPADDING', (0, 0), (-1, -1), 10),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 10),
+        ('TOPPADDING', (0, 0), (-1, -1), 8),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+    ]))
+
+    elements.append(Spacer(1, 6))
+    elements.append(block)
+    elements.append(Spacer(1, 12))
 
 # BUILD
 # ------------------------------------------------------------------------------

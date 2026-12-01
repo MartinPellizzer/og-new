@@ -1533,6 +1533,7 @@ CORE (Master) shall request to the Realy Module (Slave) the software Status of R
 
 
 
+
 | Field                             | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 01 |
@@ -1546,7 +1547,8 @@ CORE (Master) shall request to the Realy Module (Slave) the software Status of R
 
 The complete response data frame is: 1 1 0 0 0 1 FD CA
 
-The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 1 using the following message.
+The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 1 using the following message. The accepted return values are 0 and 1. If the output is 0FF, return 0. If the output is ON, return 1.
+
 
 
 
@@ -1562,6 +1564,29 @@ The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay
 | CRC-16 - Low Byte                 | XX  |
 
 The complete response data frame is: 1 1 1 XX XX XX XX
+
+---
+
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
+
+| Setting                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 1 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 1 XX XX XX
+
+```python
+// MASTER
+
+const char* address_coil_1 = "00001";
+uint16_t address_coil_1_zero_based = atoi(address_coil_1) - 1;
+
+ret = node.writeSingleCoil(address_coil_1_zero_based, led);
+```
 
 ---
 
@@ -1604,6 +1629,20 @@ The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay
 | CRC-16 - Low Byte                 | XX  |
 
 The complete response data frame is: 1 1 1 XX XX XX XX
+
+---
+
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
+
+| Setting                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 1 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 1 XX XX XX
 
 ---
 
@@ -1650,6 +1689,20 @@ The complete response data frame is: 1 1 1 XX XX XX XX
 
 ---
 
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
+
+| Setting                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 1 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 1 XX XX XX
+
+---
+
 #### 1.3.2.4 CORE Read Status Relay Driver 4
 
 CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 4 by sending the following message.
@@ -1690,6 +1743,20 @@ The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay
 | CRC-16 - Low Byte                 | XX  |
 
 The complete response data frame is: 1 1 1 XX XX XX XX
+
+---
+
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
+
+| Setting                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 1 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 1 XX XX XX
 
 ---
 
@@ -1736,6 +1803,20 @@ The complete response data frame is: 1 1 1 XX XX XX XX
 
 ---
 
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
+
+| Setting                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 1 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 1 XX XX XX
+
+---
+
 #### 1.3.2.6 CORE Read Status Relay Driver 6
 
 CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 6 by sending the following message.
@@ -1776,6 +1857,20 @@ The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay
 | CRC-16 - Low Byte                 | XX  |
 
 The complete response data frame is: 1 1 1 XX XX XX XX
+
+---
+
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
+
+| Setting                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 1 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 1 XX XX XX
 
 ---
 
@@ -1822,6 +1917,20 @@ The complete response data frame is: 1 1 1 XX XX XX XX
 
 ---
 
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
+
+| Setting                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 1 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 1 XX XX XX
+
+---
+
 #### 1.3.2.8 CORE Read Status Relay Driver 8
 
 CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 8 by sending the following message.
@@ -1862,6 +1971,20 @@ The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay
 | CRC-16 - Low Byte                 | XX  |
 
 The complete response data frame is: 1 1 1 XX XX XX XX
+
+---
+
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
+
+| Setting                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 1 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 1 XX XX XX
 
 ---
 
