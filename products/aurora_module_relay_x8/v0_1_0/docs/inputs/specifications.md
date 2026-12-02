@@ -1534,71 +1534,6 @@ CORE (Master) shall request to the Realy Module (Slave) the software Status of R
 
 
 
-| Field                             | Value (HEX)                          |
-| --------------------------------- | ------------------------------------ |
-| Slave Address                     | 01 |
-| Function Code                     | 01 |
-| Starting Address - High Byte      | 00 |
-| Starting Address - Low Byte       | 00 |
-| Quantity of Coils - High Byte     | 00 |
-| Quantity of Coils - Low Byte      | 01 |
-| CRC-16 - High Byte                | CA |
-| CRC-16 - Low Byte                 | FD  |
-
-The complete response data frame is: 1 1 0 0 0 1 FD CA
-
-The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 1 using the following message. The accepted return values are 0 and 1. If the output is 0FF, return 0. If the output is ON, return 1.
-
-
-
-
-
-| Setting                           | Value (HEX)                          |
-| --------------------------------- | ------------------------------------ |
-| Slave Address                     | 1 |
-| Function Code                     | 1 |
-| Byte Count                        | 1 |
-| Register Data - High Byte         | XX |
-| Register Data - Low Byte          | XX |
-| CRC-16 - High Byte                | XX |
-| CRC-16 - Low Byte                 | XX  |
-
-The complete response data frame is: 1 1 1 XX XX XX XX
-
----
-
-The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
-
-| Setting                           | Value (HEX)                          |
-| --------------------------------- | ------------------------------------ |
-| Slave Address                     | 1 |
-| Function Code                     | 1 |
-| Exception Code                    | XX |
-| CRC-16 - High Byte                | XX |
-| CRC-16 - Low Byte                 | XX |
-
-The complete response data frame is: 1 1 XX XX XX
-
-```python
-// MASTER
-
-const char* address_coil_1 = "00001";
-uint16_t address_coil_1_zero_based = atoi(address_coil_1) - 1;
-
-ret = node.writeSingleCoil(address_coil_1_zero_based, led);
-```
-
----
-
-#### 1.3.2.2 CORE Read Status Relay Driver 2
-
-CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 2 by sending the following message.
-
-
-
-
-
-
 
 | Field                             | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
@@ -1613,12 +1548,14 @@ CORE (Master) shall request to the Realy Module (Slave) the software Status of R
 
 The complete response data frame is: 1 1 0 1 0 1 AC 0A
 
-The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 2 using the following message.
+The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 1 using the following message. The accepted return values are 0 and 1. If the output is 0FF, return 0. If the output is ON, return 1.
 
 
 
 
-| Setting                           | Value (HEX)                          |
+
+
+| Field                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 1 |
 | Function Code                     | 1 |
@@ -1634,7 +1571,7 @@ The complete response data frame is: 1 1 1 XX XX XX XX
 
 The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
 
-| Setting                           | Value (HEX)                          |
+| Field                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 1 |
 | Function Code                     | 1 |
@@ -1646,9 +1583,75 @@ The complete response data frame is: 1 1 XX XX XX
 
 ---
 
-#### 1.3.2.3 CORE Read Status Relay Driver 3
+Example CORE (Master) Code:
 
-CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 3 by sending the following message.
+```arduino
+void loop()
+{
+    // ...
+
+    const char* address_coil_1 = "1";
+    uint16_t address_coil_1_zero_based = atoi(address_coil_1) - 1;
+    ret = node.readDiscreteInputs(address_coil_1_zero_based, 1);
+    if (ret == node.ku8MBSuccess)
+    {
+        int nn = node.getResponseBuffer(0);
+        Serial.print("digital read RELAY_DRIVER_1_PIN:");
+        Serial.println(nn);
+        lcd.setCursor(0, 1);
+        lcd.print(nn);
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_READ_DISCRETE_INPUTS] = readDiscreteInputs; // FC02
+
+    // ...
+}
+
+void loop()
+{
+
+    uint8_t readDiscreteInputs(uint8_t fc, uint16_t address, uint16_t length, void* data)
+    {
+        Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+        if (length != 1) return STATUS_ILLEGAL_DATA_VALUE;
+
+        // ...
+
+        if (address == 1)
+        {
+            Serial.print("RELAY 1 STATE: ");
+            Serial.println(relay1_state);
+            slave.writeCoilToBuffer(1, relay1_state);
+            return STATUS_OK;
+        }
+
+        // ...
+
+        return STATUS_ILLEGAL_DATA_ADDRESS;
+    }
+}
+```
+
+---
+
+#### 1.3.2.2 CORE Read Status Relay Driver 2
+
+CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 2 by sending the following message.
+
 
 
 
@@ -1669,13 +1672,13 @@ CORE (Master) shall request to the Realy Module (Slave) the software Status of R
 
 The complete response data frame is: 1 1 0 2 0 1 5C 0A
 
-The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 3 using the following message.
+The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 2 using the following message.
 
 
 
 
 
-| Setting                           | Value (HEX)                          |
+| Field                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 1 |
 | Function Code                     | 1 |
@@ -1691,7 +1694,7 @@ The complete response data frame is: 1 1 1 XX XX XX XX
 
 The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
 
-| Setting                           | Value (HEX)                          |
+| Field                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 1 |
 | Function Code                     | 1 |
@@ -1703,9 +1706,75 @@ The complete response data frame is: 1 1 XX XX XX
 
 ---
 
-#### 1.3.2.4 CORE Read Status Relay Driver 4
+Example CORE (Master) Code:
 
-CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 4 by sending the following message.
+```arduino
+void loop()
+{
+    // ...
+
+    const char* address_coil_2 = "2";
+    uint16_t address_coil_2_zero_based = atoi(address_coil_2) - 1;
+    ret = node.readDiscreteInputs(address_coil_2_zero_based, 1);
+    if (ret == node.ku8MBSuccess)
+    {
+        int nn = node.getResponseBuffer(0);
+        Serial.print("digital read RELAY_DRIVER_2_PIN:");
+        Serial.println(nn);
+        lcd.setCursor(0, 1);
+        lcd.print(nn);
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_READ_DISCRETE_INPUTS] = readDiscreteInputs; // FC02
+
+    // ...
+}
+
+void loop()
+{
+
+    uint8_t readDiscreteInputs(uint8_t fc, uint16_t address, uint16_t length, void* data)
+    {
+        Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+        if (length != 1) return STATUS_ILLEGAL_DATA_VALUE;
+
+        // ...
+
+        if (address == 2)
+        {
+            Serial.print("RELAY 2 STATE: ");
+            Serial.println(relay1_state);
+            slave.writeCoilToBuffer(2, relay1_state);
+            return STATUS_OK;
+        }
+
+        // ...
+
+        return STATUS_ILLEGAL_DATA_ADDRESS;
+    }
+}
+```
+
+---
+
+#### 1.3.2.3 CORE Read Status Relay Driver 3
+
+CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 3 by sending the following message.
+
 
 
 
@@ -1726,13 +1795,14 @@ CORE (Master) shall request to the Realy Module (Slave) the software Status of R
 
 The complete response data frame is: 1 1 0 3 0 1 0D CA
 
-The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 4 using the following message.
+The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 3 using the following message.
 
 
 
 
 
-| Setting                           | Value (HEX)                          |
+
+| Field                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 1 |
 | Function Code                     | 1 |
@@ -1748,7 +1818,7 @@ The complete response data frame is: 1 1 1 XX XX XX XX
 
 The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
 
-| Setting                           | Value (HEX)                          |
+| Field                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 1 |
 | Function Code                     | 1 |
@@ -1760,9 +1830,75 @@ The complete response data frame is: 1 1 XX XX XX
 
 ---
 
-#### 1.3.2.5 CORE Read Status Relay Driver 5
+Example CORE (Master) Code:
 
-CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 5 by sending the following message.
+```arduino
+void loop()
+{
+    // ...
+
+    const char* address_coil_3 = "3";
+    uint16_t address_coil_3_zero_based = atoi(address_coil_3) - 1;
+    ret = node.readDiscreteInputs(address_coil_3_zero_based, 1);
+    if (ret == node.ku8MBSuccess)
+    {
+        int nn = node.getResponseBuffer(0);
+        Serial.print("digital read RELAY_DRIVER_3_PIN:");
+        Serial.println(nn);
+        lcd.setCursor(0, 1);
+        lcd.print(nn);
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_READ_DISCRETE_INPUTS] = readDiscreteInputs; // FC02
+
+    // ...
+}
+
+void loop()
+{
+
+    uint8_t readDiscreteInputs(uint8_t fc, uint16_t address, uint16_t length, void* data)
+    {
+        Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+        if (length != 1) return STATUS_ILLEGAL_DATA_VALUE;
+
+        // ...
+
+        if (address == 3)
+        {
+            Serial.print("RELAY 3 STATE: ");
+            Serial.println(relay1_state);
+            slave.writeCoilToBuffer(3, relay1_state);
+            return STATUS_OK;
+        }
+
+        // ...
+
+        return STATUS_ILLEGAL_DATA_ADDRESS;
+    }
+}
+```
+
+---
+
+#### 1.3.2.4 CORE Read Status Relay Driver 4
+
+CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 4 by sending the following message.
+
 
 
 
@@ -1783,13 +1919,14 @@ CORE (Master) shall request to the Realy Module (Slave) the software Status of R
 
 The complete response data frame is: 1 1 0 4 0 1 BC 0B
 
-The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 5 using the following message.
+The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 4 using the following message.
 
 
 
 
 
-| Setting                           | Value (HEX)                          |
+
+| Field                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 1 |
 | Function Code                     | 1 |
@@ -1805,7 +1942,7 @@ The complete response data frame is: 1 1 1 XX XX XX XX
 
 The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
 
-| Setting                           | Value (HEX)                          |
+| Field                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 1 |
 | Function Code                     | 1 |
@@ -1817,9 +1954,75 @@ The complete response data frame is: 1 1 XX XX XX
 
 ---
 
-#### 1.3.2.6 CORE Read Status Relay Driver 6
+Example CORE (Master) Code:
 
-CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 6 by sending the following message.
+```arduino
+void loop()
+{
+    // ...
+
+    const char* address_coil_4 = "4";
+    uint16_t address_coil_4_zero_based = atoi(address_coil_4) - 1;
+    ret = node.readDiscreteInputs(address_coil_4_zero_based, 1);
+    if (ret == node.ku8MBSuccess)
+    {
+        int nn = node.getResponseBuffer(0);
+        Serial.print("digital read RELAY_DRIVER_4_PIN:");
+        Serial.println(nn);
+        lcd.setCursor(0, 1);
+        lcd.print(nn);
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_READ_DISCRETE_INPUTS] = readDiscreteInputs; // FC02
+
+    // ...
+}
+
+void loop()
+{
+
+    uint8_t readDiscreteInputs(uint8_t fc, uint16_t address, uint16_t length, void* data)
+    {
+        Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+        if (length != 1) return STATUS_ILLEGAL_DATA_VALUE;
+
+        // ...
+
+        if (address == 4)
+        {
+            Serial.print("RELAY 4 STATE: ");
+            Serial.println(relay1_state);
+            slave.writeCoilToBuffer(4, relay1_state);
+            return STATUS_OK;
+        }
+
+        // ...
+
+        return STATUS_ILLEGAL_DATA_ADDRESS;
+    }
+}
+```
+
+---
+
+#### 1.3.2.5 CORE Read Status Relay Driver 5
+
+CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 5 by sending the following message.
+
 
 
 
@@ -1840,13 +2043,14 @@ CORE (Master) shall request to the Realy Module (Slave) the software Status of R
 
 The complete response data frame is: 1 1 0 5 0 1 ED CB
 
-The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 6 using the following message.
+The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 5 using the following message.
 
 
 
 
 
-| Setting                           | Value (HEX)                          |
+
+| Field                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 1 |
 | Function Code                     | 1 |
@@ -1862,7 +2066,7 @@ The complete response data frame is: 1 1 1 XX XX XX XX
 
 The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
 
-| Setting                           | Value (HEX)                          |
+| Field                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 1 |
 | Function Code                     | 1 |
@@ -1874,9 +2078,75 @@ The complete response data frame is: 1 1 XX XX XX
 
 ---
 
-#### 1.3.2.7 CORE Read Status Relay Driver 7
+Example CORE (Master) Code:
 
-CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 7 by sending the following message.
+```arduino
+void loop()
+{
+    // ...
+
+    const char* address_coil_5 = "5";
+    uint16_t address_coil_5_zero_based = atoi(address_coil_5) - 1;
+    ret = node.readDiscreteInputs(address_coil_5_zero_based, 1);
+    if (ret == node.ku8MBSuccess)
+    {
+        int nn = node.getResponseBuffer(0);
+        Serial.print("digital read RELAY_DRIVER_5_PIN:");
+        Serial.println(nn);
+        lcd.setCursor(0, 1);
+        lcd.print(nn);
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_READ_DISCRETE_INPUTS] = readDiscreteInputs; // FC02
+
+    // ...
+}
+
+void loop()
+{
+
+    uint8_t readDiscreteInputs(uint8_t fc, uint16_t address, uint16_t length, void* data)
+    {
+        Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+        if (length != 1) return STATUS_ILLEGAL_DATA_VALUE;
+
+        // ...
+
+        if (address == 5)
+        {
+            Serial.print("RELAY 5 STATE: ");
+            Serial.println(relay1_state);
+            slave.writeCoilToBuffer(5, relay1_state);
+            return STATUS_OK;
+        }
+
+        // ...
+
+        return STATUS_ILLEGAL_DATA_ADDRESS;
+    }
+}
+```
+
+---
+
+#### 1.3.2.6 CORE Read Status Relay Driver 6
+
+CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 6 by sending the following message.
+
 
 
 
@@ -1897,13 +2167,14 @@ CORE (Master) shall request to the Realy Module (Slave) the software Status of R
 
 The complete response data frame is: 1 1 0 6 0 1 1D CB
 
-The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 7 using the following message.
+The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 6 using the following message.
 
 
 
 
 
-| Setting                           | Value (HEX)                          |
+
+| Field                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 1 |
 | Function Code                     | 1 |
@@ -1919,7 +2190,7 @@ The complete response data frame is: 1 1 1 XX XX XX XX
 
 The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
 
-| Setting                           | Value (HEX)                          |
+| Field                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 1 |
 | Function Code                     | 1 |
@@ -1931,9 +2202,75 @@ The complete response data frame is: 1 1 XX XX XX
 
 ---
 
-#### 1.3.2.8 CORE Read Status Relay Driver 8
+Example CORE (Master) Code:
 
-CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 8 by sending the following message.
+```arduino
+void loop()
+{
+    // ...
+
+    const char* address_coil_6 = "6";
+    uint16_t address_coil_6_zero_based = atoi(address_coil_6) - 1;
+    ret = node.readDiscreteInputs(address_coil_6_zero_based, 1);
+    if (ret == node.ku8MBSuccess)
+    {
+        int nn = node.getResponseBuffer(0);
+        Serial.print("digital read RELAY_DRIVER_6_PIN:");
+        Serial.println(nn);
+        lcd.setCursor(0, 1);
+        lcd.print(nn);
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_READ_DISCRETE_INPUTS] = readDiscreteInputs; // FC02
+
+    // ...
+}
+
+void loop()
+{
+
+    uint8_t readDiscreteInputs(uint8_t fc, uint16_t address, uint16_t length, void* data)
+    {
+        Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+        if (length != 1) return STATUS_ILLEGAL_DATA_VALUE;
+
+        // ...
+
+        if (address == 6)
+        {
+            Serial.print("RELAY 6 STATE: ");
+            Serial.println(relay1_state);
+            slave.writeCoilToBuffer(6, relay1_state);
+            return STATUS_OK;
+        }
+
+        // ...
+
+        return STATUS_ILLEGAL_DATA_ADDRESS;
+    }
+}
+```
+
+---
+
+#### 1.3.2.7 CORE Read Status Relay Driver 7
+
+CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 7 by sending the following message.
+
 
 
 
@@ -1954,13 +2291,14 @@ CORE (Master) shall request to the Realy Module (Slave) the software Status of R
 
 The complete response data frame is: 1 1 0 7 0 1 4C 0B
 
-The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 8 using the following message.
+The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 7 using the following message.
 
 
 
 
 
-| Setting                           | Value (HEX)                          |
+
+| Field                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 1 |
 | Function Code                     | 1 |
@@ -1976,7 +2314,7 @@ The complete response data frame is: 1 1 1 XX XX XX XX
 
 The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
 
-| Setting                           | Value (HEX)                          |
+| Field                           | Value (HEX)                          |
 | --------------------------------- | ------------------------------------ |
 | Slave Address                     | 1 |
 | Function Code                     | 1 |
@@ -1985,6 +2323,195 @@ The Relay Module (Slave) shall respond to CORE (Master) with an Error code if th
 | CRC-16 - Low Byte                 | XX |
 
 The complete response data frame is: 1 1 XX XX XX
+
+---
+
+Example CORE (Master) Code:
+
+```arduino
+void loop()
+{
+    // ...
+
+    const char* address_coil_7 = "7";
+    uint16_t address_coil_7_zero_based = atoi(address_coil_7) - 1;
+    ret = node.readDiscreteInputs(address_coil_7_zero_based, 1);
+    if (ret == node.ku8MBSuccess)
+    {
+        int nn = node.getResponseBuffer(0);
+        Serial.print("digital read RELAY_DRIVER_7_PIN:");
+        Serial.println(nn);
+        lcd.setCursor(0, 1);
+        lcd.print(nn);
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_READ_DISCRETE_INPUTS] = readDiscreteInputs; // FC02
+
+    // ...
+}
+
+void loop()
+{
+
+    uint8_t readDiscreteInputs(uint8_t fc, uint16_t address, uint16_t length, void* data)
+    {
+        Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+        if (length != 1) return STATUS_ILLEGAL_DATA_VALUE;
+
+        // ...
+
+        if (address == 7)
+        {
+            Serial.print("RELAY 7 STATE: ");
+            Serial.println(relay1_state);
+            slave.writeCoilToBuffer(7, relay1_state);
+            return STATUS_OK;
+        }
+
+        // ...
+
+        return STATUS_ILLEGAL_DATA_ADDRESS;
+    }
+}
+```
+
+---
+
+#### 1.3.2.8 CORE Read Status Relay Driver 8
+
+CORE (Master) shall request to the Realy Module (Slave) the software Status of Relay Driver 8 by sending the following message.
+
+
+
+
+
+
+
+
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 01 |
+| Starting Address - High Byte      | 00 |
+| Starting Address - Low Byte       | 08 |
+| Quantity of Coils - High Byte     | 00 |
+| Quantity of Coils - Low Byte      | 01 |
+| CRC-16 - High Byte                | 08 |
+| CRC-16 - Low Byte                 | 7C  |
+
+The complete response data frame is: 1 1 0 8 0 1 7C 08
+
+The Relay Module (Slave) shall respond to CORE (Master) with the Status of Relay Driver 8 using the following message.
+
+
+
+
+
+
+| Field                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 1 |
+| Byte Count                        | 1 |
+| Register Data - High Byte         | XX |
+| Register Data - Low Byte          | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX  |
+
+The complete response data frame is: 1 1 1 XX XX XX XX
+
+---
+
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
+
+| Field                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 1 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 1 XX XX XX
+
+---
+
+Example CORE (Master) Code:
+
+```arduino
+void loop()
+{
+    // ...
+
+    const char* address_coil_8 = "8";
+    uint16_t address_coil_8_zero_based = atoi(address_coil_8) - 1;
+    ret = node.readDiscreteInputs(address_coil_8_zero_based, 1);
+    if (ret == node.ku8MBSuccess)
+    {
+        int nn = node.getResponseBuffer(0);
+        Serial.print("digital read RELAY_DRIVER_8_PIN:");
+        Serial.println(nn);
+        lcd.setCursor(0, 1);
+        lcd.print(nn);
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_READ_DISCRETE_INPUTS] = readDiscreteInputs; // FC02
+
+    // ...
+}
+
+void loop()
+{
+
+    uint8_t readDiscreteInputs(uint8_t fc, uint16_t address, uint16_t length, void* data)
+    {
+        Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+        if (length != 1) return STATUS_ILLEGAL_DATA_VALUE;
+
+        // ...
+
+        if (address == 8)
+        {
+            Serial.print("RELAY 8 STATE: ");
+            Serial.println(relay1_state);
+            slave.writeCoilToBuffer(8, relay1_state);
+            return STATUS_OK;
+        }
+
+        // ...
+
+        return STATUS_ILLEGAL_DATA_ADDRESS;
+    }
+}
+```
 
 ---
 
