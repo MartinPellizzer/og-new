@@ -7,7 +7,17 @@ from urllib.parse import urlparse
 
 url = input("Enter sitemap XML URL: ")
 
-response = requests.get(url)
+session = requests.Session()
+
+session.headers.update({
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Accept-Encoding": "gzip, deflate, br",
+    "Connection": "keep-alive"
+})
+
+response = session.get(url, timeout=30)
 response.raise_for_status()
 
 root = ET.fromstring(response.content)
@@ -43,7 +53,7 @@ with open(filename + ".csv", "w", encoding="utf-8-sig", newline="") as f:
     writer.writerow(["website", "sitemap_url", "loc", "lastmod"])
     for item in data:
         writer.writerow([website_name, url, item["loc"], item["lastmod"]])
-        
+
 print(f"Exported {len(data)} URLs:")
 print(filename + ".json")
 print(filename + ".csv")
