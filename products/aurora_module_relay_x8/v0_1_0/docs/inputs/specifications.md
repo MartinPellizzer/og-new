@@ -489,10 +489,151 @@ The Relay Module (Slave) shall turn ON the Relay Driver 1 when CORE (Master) sen
 | Output Address - Low Byte         | 01 |
 | Output Value - High Byte          | 00 |
 | Output Value - Low Byte           | 01 |
-| CRC-16 - High Byte                | 00 |
-| CRC-16 - Low Byte                 | 00  |
+| CRC-16 - High Byte                | CA |
+| CRC-16 - Low Byte                 | 5D  |
 
-The complete response data frame is: 1 5 0 0 0 0 00 00
+The complete response data frame is: 1 5 0 1 0 1 5D CA
+
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 01 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 01 |
+| CRC-16 - High Byte                | CA |
+| CRC-16 - Low Byte                 | 5D  |
+
+The complete response data frame is: 1 5 0 1 0 1 5D CA
+
+---
+
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
+
+| Field                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 5 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 5 XX XX XX
+
+---
+
+Example CORE (Master) Code:
+
+```arduino
+#include <ModbusMaster.h>
+ModbusMaster node;
+
+HardwareSerial Sender(1);
+
+#define RE_DE_PIN 16
+void preTransmission() digitalWrite(RE_DE_PIN, HIGH);
+void postTransmission() digitalWrite(RE_DE_PIN, LOW);
+
+int device_id = 1
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    pinMode(RE_DE_PIN, OUTPUT);
+    digitalWrite(RE_DE_PIN, LOW);
+
+    node.begin(device_id, Sender);
+    node.preTransmission(preTransmission);
+    node.postTransmission(postTransmission);
+
+    // ...
+}
+
+void loop()
+{
+    // ...
+
+    const char* address_coil_1 = "00001";
+    uint16_t address_coil_1_zero_based = atoi(address_coil_1) - 1;
+
+    ret = node.writeSingleCoil(address_coil_1_zero_based, 0xFF00);
+    if (ret == node.ku8MBSuccess)
+    {
+        // ...
+    }
+    else
+    {
+        // ...
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+#include <ModbusSlave.h>      
+
+HardwareSerial rs485_serial(1);          
+#define RE_DE_PIN 16
+
+Modbus slave(rs485_serial, 1, RE_DE_PIN);
+
+// ...
+
+uint8_t relay_1_state = LOW;
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_WRITE_COILS] = writeDigitalOut; // FC05
+
+    // ...
+
+    slave.begin(9600);
+}
+
+void loop()
+{
+    // ...
+
+    slave.poll();
+
+    // ...
+}
+
+uint8_t writeDigitalOut(uint8_t fc, uint16_t address, uint16_t length, void* data)
+{
+    // Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+    // ...
+
+    const char* address_coil_1 = "00001";
+    uint16_t address_coil_1_zero_based = atoi(address_coil_1) - 1;
+
+    if (address == address_coil_1_zero_based)
+    {
+        relay_1_state = slave.readCoilFromBuffer(0);
+        digitalWrite(RELAY_DRIVER_1_PIN, relay_1_state);
+
+        return STATUS_OK;
+    }
+
+    // ...
+
+    return STATUS_ILLEGAL_DATA_ADDRESS;
+}
+```
 
 ---
 
@@ -509,10 +650,151 @@ The Relay Module (Slave) shall turn ON the Relay Driver 2 when CORE (Master) sen
 | Output Address - Low Byte         | 02 |
 | Output Value - High Byte          | 00 |
 | Output Value - Low Byte           | 01 |
-| CRC-16 - High Byte                | 00 |
-| CRC-16 - Low Byte                 | 00  |
+| CRC-16 - High Byte                | CA |
+| CRC-16 - Low Byte                 | AD  |
 
-The complete response data frame is: 1 5 0 0 0 0 00 00
+The complete response data frame is: 1 5 0 2 0 1 AD CA
+
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 02 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 01 |
+| CRC-16 - High Byte                | CA |
+| CRC-16 - Low Byte                 | AD  |
+
+The complete response data frame is: 1 5 0 2 0 1 AD CA
+
+---
+
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
+
+| Field                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 5 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 5 XX XX XX
+
+---
+
+Example CORE (Master) Code:
+
+```arduino
+#include <ModbusMaster.h>
+ModbusMaster node;
+
+HardwareSerial Sender(1);
+
+#define RE_DE_PIN 16
+void preTransmission() digitalWrite(RE_DE_PIN, HIGH);
+void postTransmission() digitalWrite(RE_DE_PIN, LOW);
+
+int device_id = 1
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    pinMode(RE_DE_PIN, OUTPUT);
+    digitalWrite(RE_DE_PIN, LOW);
+
+    node.begin(device_id, Sender);
+    node.preTransmission(preTransmission);
+    node.postTransmission(postTransmission);
+
+    // ...
+}
+
+void loop()
+{
+    // ...
+
+    const char* address_coil_2 = "00002";
+    uint16_t address_coil_2_zero_based = atoi(address_coil_2) - 1;
+
+    ret = node.writeSingleCoil(address_coil_2_zero_based, 0xFF00);
+    if (ret == node.ku8MBSuccess)
+    {
+        // ...
+    }
+    else
+    {
+        // ...
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+#include <ModbusSlave.h>      
+
+HardwareSerial rs485_serial(1);          
+#define RE_DE_PIN 16
+
+Modbus slave(rs485_serial, 1, RE_DE_PIN);
+
+// ...
+
+uint8_t relay_2_state = LOW;
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_WRITE_COILS] = writeDigitalOut; // FC05
+
+    // ...
+
+    slave.begin(9600);
+}
+
+void loop()
+{
+    // ...
+
+    slave.poll();
+
+    // ...
+}
+
+uint8_t writeDigitalOut(uint8_t fc, uint16_t address, uint16_t length, void* data)
+{
+    // Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+    // ...
+
+    const char* address_coil_2 = "00002";
+    uint16_t address_coil_2_zero_based = atoi(address_coil_2) - 1;
+
+    if (address == address_coil_2_zero_based)
+    {
+        relay_2_state = slave.readCoilFromBuffer(0);
+        digitalWrite(RELAY_DRIVER_2_PIN, relay_2_state);
+
+        return STATUS_OK;
+    }
+
+    // ...
+
+    return STATUS_ILLEGAL_DATA_ADDRESS;
+}
+```
 
 ---
 
@@ -529,10 +811,151 @@ The Relay Module (Slave) shall turn ON the Relay Driver 3 when CORE (Master) sen
 | Output Address - Low Byte         | 03 |
 | Output Value - High Byte          | 00 |
 | Output Value - Low Byte           | 01 |
-| CRC-16 - High Byte                | 00 |
-| CRC-16 - Low Byte                 | 00  |
+| CRC-16 - High Byte                | 0A |
+| CRC-16 - Low Byte                 | FC  |
 
-The complete response data frame is: 1 5 0 0 0 0 00 00
+The complete response data frame is: 1 5 0 3 0 1 FC 0A
+
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 03 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 01 |
+| CRC-16 - High Byte                | 0A |
+| CRC-16 - Low Byte                 | FC  |
+
+The complete response data frame is: 1 5 0 3 0 1 FC 0A
+
+---
+
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
+
+| Field                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 5 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 5 XX XX XX
+
+---
+
+Example CORE (Master) Code:
+
+```arduino
+#include <ModbusMaster.h>
+ModbusMaster node;
+
+HardwareSerial Sender(1);
+
+#define RE_DE_PIN 16
+void preTransmission() digitalWrite(RE_DE_PIN, HIGH);
+void postTransmission() digitalWrite(RE_DE_PIN, LOW);
+
+int device_id = 1
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    pinMode(RE_DE_PIN, OUTPUT);
+    digitalWrite(RE_DE_PIN, LOW);
+
+    node.begin(device_id, Sender);
+    node.preTransmission(preTransmission);
+    node.postTransmission(postTransmission);
+
+    // ...
+}
+
+void loop()
+{
+    // ...
+
+    const char* address_coil_3 = "00003";
+    uint16_t address_coil_3_zero_based = atoi(address_coil_3) - 1;
+
+    ret = node.writeSingleCoil(address_coil_3_zero_based, 0xFF00);
+    if (ret == node.ku8MBSuccess)
+    {
+        // ...
+    }
+    else
+    {
+        // ...
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+#include <ModbusSlave.h>      
+
+HardwareSerial rs485_serial(1);          
+#define RE_DE_PIN 16
+
+Modbus slave(rs485_serial, 1, RE_DE_PIN);
+
+// ...
+
+uint8_t relay_3_state = LOW;
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_WRITE_COILS] = writeDigitalOut; // FC05
+
+    // ...
+
+    slave.begin(9600);
+}
+
+void loop()
+{
+    // ...
+
+    slave.poll();
+
+    // ...
+}
+
+uint8_t writeDigitalOut(uint8_t fc, uint16_t address, uint16_t length, void* data)
+{
+    // Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+    // ...
+
+    const char* address_coil_3 = "00003";
+    uint16_t address_coil_3_zero_based = atoi(address_coil_3) - 1;
+
+    if (address == address_coil_3_zero_based)
+    {
+        relay_3_state = slave.readCoilFromBuffer(0);
+        digitalWrite(RELAY_DRIVER_3_PIN, relay_3_state);
+
+        return STATUS_OK;
+    }
+
+    // ...
+
+    return STATUS_ILLEGAL_DATA_ADDRESS;
+}
+```
 
 ---
 
@@ -549,10 +972,151 @@ The Relay Module (Slave) shall turn ON the Relay Driver 4 when CORE (Master) sen
 | Output Address - Low Byte         | 04 |
 | Output Value - High Byte          | 00 |
 | Output Value - Low Byte           | 01 |
-| CRC-16 - High Byte                | 00 |
-| CRC-16 - Low Byte                 | 00  |
+| CRC-16 - High Byte                | CB |
+| CRC-16 - Low Byte                 | 4D  |
 
-The complete response data frame is: 1 5 0 0 0 0 00 00
+The complete response data frame is: 1 5 0 4 0 1 4D CB
+
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 04 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 01 |
+| CRC-16 - High Byte                | CB |
+| CRC-16 - Low Byte                 | 4D  |
+
+The complete response data frame is: 1 5 0 4 0 1 4D CB
+
+---
+
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
+
+| Field                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 5 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 5 XX XX XX
+
+---
+
+Example CORE (Master) Code:
+
+```arduino
+#include <ModbusMaster.h>
+ModbusMaster node;
+
+HardwareSerial Sender(1);
+
+#define RE_DE_PIN 16
+void preTransmission() digitalWrite(RE_DE_PIN, HIGH);
+void postTransmission() digitalWrite(RE_DE_PIN, LOW);
+
+int device_id = 1
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    pinMode(RE_DE_PIN, OUTPUT);
+    digitalWrite(RE_DE_PIN, LOW);
+
+    node.begin(device_id, Sender);
+    node.preTransmission(preTransmission);
+    node.postTransmission(postTransmission);
+
+    // ...
+}
+
+void loop()
+{
+    // ...
+
+    const char* address_coil_4 = "00004";
+    uint16_t address_coil_4_zero_based = atoi(address_coil_4) - 1;
+
+    ret = node.writeSingleCoil(address_coil_4_zero_based, 0xFF00);
+    if (ret == node.ku8MBSuccess)
+    {
+        // ...
+    }
+    else
+    {
+        // ...
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+#include <ModbusSlave.h>      
+
+HardwareSerial rs485_serial(1);          
+#define RE_DE_PIN 16
+
+Modbus slave(rs485_serial, 1, RE_DE_PIN);
+
+// ...
+
+uint8_t relay_4_state = LOW;
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_WRITE_COILS] = writeDigitalOut; // FC05
+
+    // ...
+
+    slave.begin(9600);
+}
+
+void loop()
+{
+    // ...
+
+    slave.poll();
+
+    // ...
+}
+
+uint8_t writeDigitalOut(uint8_t fc, uint16_t address, uint16_t length, void* data)
+{
+    // Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+    // ...
+
+    const char* address_coil_4 = "00004";
+    uint16_t address_coil_4_zero_based = atoi(address_coil_4) - 1;
+
+    if (address == address_coil_4_zero_based)
+    {
+        relay_4_state = slave.readCoilFromBuffer(0);
+        digitalWrite(RELAY_DRIVER_4_PIN, relay_4_state);
+
+        return STATUS_OK;
+    }
+
+    // ...
+
+    return STATUS_ILLEGAL_DATA_ADDRESS;
+}
+```
 
 ---
 
@@ -569,10 +1133,151 @@ The Relay Module (Slave) shall turn ON the Relay Driver 5 when CORE (Master) sen
 | Output Address - Low Byte         | 05 |
 | Output Value - High Byte          | 00 |
 | Output Value - Low Byte           | 01 |
-| CRC-16 - High Byte                | 00 |
-| CRC-16 - Low Byte                 | 00  |
+| CRC-16 - High Byte                | 0B |
+| CRC-16 - Low Byte                 | 1C  |
 
-The complete response data frame is: 1 5 0 0 0 0 00 00
+The complete response data frame is: 1 5 0 5 0 1 1C 0B
+
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 05 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 01 |
+| CRC-16 - High Byte                | 0B |
+| CRC-16 - Low Byte                 | 1C  |
+
+The complete response data frame is: 1 5 0 5 0 1 1C 0B
+
+---
+
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
+
+| Field                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 5 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 5 XX XX XX
+
+---
+
+Example CORE (Master) Code:
+
+```arduino
+#include <ModbusMaster.h>
+ModbusMaster node;
+
+HardwareSerial Sender(1);
+
+#define RE_DE_PIN 16
+void preTransmission() digitalWrite(RE_DE_PIN, HIGH);
+void postTransmission() digitalWrite(RE_DE_PIN, LOW);
+
+int device_id = 1
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    pinMode(RE_DE_PIN, OUTPUT);
+    digitalWrite(RE_DE_PIN, LOW);
+
+    node.begin(device_id, Sender);
+    node.preTransmission(preTransmission);
+    node.postTransmission(postTransmission);
+
+    // ...
+}
+
+void loop()
+{
+    // ...
+
+    const char* address_coil_5 = "00005";
+    uint16_t address_coil_5_zero_based = atoi(address_coil_5) - 1;
+
+    ret = node.writeSingleCoil(address_coil_5_zero_based, 0xFF00);
+    if (ret == node.ku8MBSuccess)
+    {
+        // ...
+    }
+    else
+    {
+        // ...
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+#include <ModbusSlave.h>      
+
+HardwareSerial rs485_serial(1);          
+#define RE_DE_PIN 16
+
+Modbus slave(rs485_serial, 1, RE_DE_PIN);
+
+// ...
+
+uint8_t relay_5_state = LOW;
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_WRITE_COILS] = writeDigitalOut; // FC05
+
+    // ...
+
+    slave.begin(9600);
+}
+
+void loop()
+{
+    // ...
+
+    slave.poll();
+
+    // ...
+}
+
+uint8_t writeDigitalOut(uint8_t fc, uint16_t address, uint16_t length, void* data)
+{
+    // Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+    // ...
+
+    const char* address_coil_5 = "00005";
+    uint16_t address_coil_5_zero_based = atoi(address_coil_5) - 1;
+
+    if (address == address_coil_5_zero_based)
+    {
+        relay_5_state = slave.readCoilFromBuffer(0);
+        digitalWrite(RELAY_DRIVER_5_PIN, relay_5_state);
+
+        return STATUS_OK;
+    }
+
+    // ...
+
+    return STATUS_ILLEGAL_DATA_ADDRESS;
+}
+```
 
 ---
 
@@ -589,10 +1294,151 @@ The Relay Module (Slave) shall turn ON the Relay Driver 6 when CORE (Master) sen
 | Output Address - Low Byte         | 06 |
 | Output Value - High Byte          | 00 |
 | Output Value - Low Byte           | 01 |
-| CRC-16 - High Byte                | 00 |
-| CRC-16 - Low Byte                 | 00  |
+| CRC-16 - High Byte                | 0B |
+| CRC-16 - Low Byte                 | EC  |
 
-The complete response data frame is: 1 5 0 0 0 0 00 00
+The complete response data frame is: 1 5 0 6 0 1 EC 0B
+
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 06 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 01 |
+| CRC-16 - High Byte                | 0B |
+| CRC-16 - Low Byte                 | EC  |
+
+The complete response data frame is: 1 5 0 6 0 1 EC 0B
+
+---
+
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
+
+| Field                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 5 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 5 XX XX XX
+
+---
+
+Example CORE (Master) Code:
+
+```arduino
+#include <ModbusMaster.h>
+ModbusMaster node;
+
+HardwareSerial Sender(1);
+
+#define RE_DE_PIN 16
+void preTransmission() digitalWrite(RE_DE_PIN, HIGH);
+void postTransmission() digitalWrite(RE_DE_PIN, LOW);
+
+int device_id = 1
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    pinMode(RE_DE_PIN, OUTPUT);
+    digitalWrite(RE_DE_PIN, LOW);
+
+    node.begin(device_id, Sender);
+    node.preTransmission(preTransmission);
+    node.postTransmission(postTransmission);
+
+    // ...
+}
+
+void loop()
+{
+    // ...
+
+    const char* address_coil_6 = "00006";
+    uint16_t address_coil_6_zero_based = atoi(address_coil_6) - 1;
+
+    ret = node.writeSingleCoil(address_coil_6_zero_based, 0xFF00);
+    if (ret == node.ku8MBSuccess)
+    {
+        // ...
+    }
+    else
+    {
+        // ...
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+#include <ModbusSlave.h>      
+
+HardwareSerial rs485_serial(1);          
+#define RE_DE_PIN 16
+
+Modbus slave(rs485_serial, 1, RE_DE_PIN);
+
+// ...
+
+uint8_t relay_6_state = LOW;
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_WRITE_COILS] = writeDigitalOut; // FC05
+
+    // ...
+
+    slave.begin(9600);
+}
+
+void loop()
+{
+    // ...
+
+    slave.poll();
+
+    // ...
+}
+
+uint8_t writeDigitalOut(uint8_t fc, uint16_t address, uint16_t length, void* data)
+{
+    // Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+    // ...
+
+    const char* address_coil_6 = "00006";
+    uint16_t address_coil_6_zero_based = atoi(address_coil_6) - 1;
+
+    if (address == address_coil_6_zero_based)
+    {
+        relay_6_state = slave.readCoilFromBuffer(0);
+        digitalWrite(RELAY_DRIVER_6_PIN, relay_6_state);
+
+        return STATUS_OK;
+    }
+
+    // ...
+
+    return STATUS_ILLEGAL_DATA_ADDRESS;
+}
+```
 
 ---
 
@@ -609,10 +1455,151 @@ The Relay Module (Slave) shall turn ON the Relay Driver 7 when CORE (Master) sen
 | Output Address - Low Byte         | 07 |
 | Output Value - High Byte          | 00 |
 | Output Value - Low Byte           | 01 |
-| CRC-16 - High Byte                | 00 |
-| CRC-16 - Low Byte                 | 00  |
+| CRC-16 - High Byte                | CB |
+| CRC-16 - Low Byte                 | BD  |
 
-The complete response data frame is: 1 5 0 0 0 0 00 00
+The complete response data frame is: 1 5 0 7 0 1 BD CB
+
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 07 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 01 |
+| CRC-16 - High Byte                | CB |
+| CRC-16 - Low Byte                 | BD  |
+
+The complete response data frame is: 1 5 0 7 0 1 BD CB
+
+---
+
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
+
+| Field                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 5 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 5 XX XX XX
+
+---
+
+Example CORE (Master) Code:
+
+```arduino
+#include <ModbusMaster.h>
+ModbusMaster node;
+
+HardwareSerial Sender(1);
+
+#define RE_DE_PIN 16
+void preTransmission() digitalWrite(RE_DE_PIN, HIGH);
+void postTransmission() digitalWrite(RE_DE_PIN, LOW);
+
+int device_id = 1
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    pinMode(RE_DE_PIN, OUTPUT);
+    digitalWrite(RE_DE_PIN, LOW);
+
+    node.begin(device_id, Sender);
+    node.preTransmission(preTransmission);
+    node.postTransmission(postTransmission);
+
+    // ...
+}
+
+void loop()
+{
+    // ...
+
+    const char* address_coil_7 = "00007";
+    uint16_t address_coil_7_zero_based = atoi(address_coil_7) - 1;
+
+    ret = node.writeSingleCoil(address_coil_7_zero_based, 0xFF00);
+    if (ret == node.ku8MBSuccess)
+    {
+        // ...
+    }
+    else
+    {
+        // ...
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+#include <ModbusSlave.h>      
+
+HardwareSerial rs485_serial(1);          
+#define RE_DE_PIN 16
+
+Modbus slave(rs485_serial, 1, RE_DE_PIN);
+
+// ...
+
+uint8_t relay_7_state = LOW;
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_WRITE_COILS] = writeDigitalOut; // FC05
+
+    // ...
+
+    slave.begin(9600);
+}
+
+void loop()
+{
+    // ...
+
+    slave.poll();
+
+    // ...
+}
+
+uint8_t writeDigitalOut(uint8_t fc, uint16_t address, uint16_t length, void* data)
+{
+    // Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+    // ...
+
+    const char* address_coil_7 = "00007";
+    uint16_t address_coil_7_zero_based = atoi(address_coil_7) - 1;
+
+    if (address == address_coil_7_zero_based)
+    {
+        relay_7_state = slave.readCoilFromBuffer(0);
+        digitalWrite(RELAY_DRIVER_7_PIN, relay_7_state);
+
+        return STATUS_OK;
+    }
+
+    // ...
+
+    return STATUS_ILLEGAL_DATA_ADDRESS;
+}
+```
 
 ---
 
@@ -629,10 +1616,151 @@ The Relay Module (Slave) shall turn ON the Relay Driver 8 when CORE (Master) sen
 | Output Address - Low Byte         | 08 |
 | Output Value - High Byte          | 00 |
 | Output Value - Low Byte           | 01 |
-| CRC-16 - High Byte                | 00 |
-| CRC-16 - Low Byte                 | 00  |
+| CRC-16 - High Byte                | C8 |
+| CRC-16 - Low Byte                 | 8D  |
 
-The complete response data frame is: 1 5 0 0 0 0 00 00
+The complete response data frame is: 1 5 0 8 0 1 8D C8
+
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 08 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 01 |
+| CRC-16 - High Byte                | C8 |
+| CRC-16 - Low Byte                 | 8D  |
+
+The complete response data frame is: 1 5 0 8 0 1 8D C8
+
+---
+
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
+
+| Field                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 5 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 5 XX XX XX
+
+---
+
+Example CORE (Master) Code:
+
+```arduino
+#include <ModbusMaster.h>
+ModbusMaster node;
+
+HardwareSerial Sender(1);
+
+#define RE_DE_PIN 16
+void preTransmission() digitalWrite(RE_DE_PIN, HIGH);
+void postTransmission() digitalWrite(RE_DE_PIN, LOW);
+
+int device_id = 1
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    pinMode(RE_DE_PIN, OUTPUT);
+    digitalWrite(RE_DE_PIN, LOW);
+
+    node.begin(device_id, Sender);
+    node.preTransmission(preTransmission);
+    node.postTransmission(postTransmission);
+
+    // ...
+}
+
+void loop()
+{
+    // ...
+
+    const char* address_coil_8 = "00008";
+    uint16_t address_coil_8_zero_based = atoi(address_coil_8) - 1;
+
+    ret = node.writeSingleCoil(address_coil_8_zero_based, 0xFF00);
+    if (ret == node.ku8MBSuccess)
+    {
+        // ...
+    }
+    else
+    {
+        // ...
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+#include <ModbusSlave.h>      
+
+HardwareSerial rs485_serial(1);          
+#define RE_DE_PIN 16
+
+Modbus slave(rs485_serial, 1, RE_DE_PIN);
+
+// ...
+
+uint8_t relay_8_state = LOW;
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_WRITE_COILS] = writeDigitalOut; // FC05
+
+    // ...
+
+    slave.begin(9600);
+}
+
+void loop()
+{
+    // ...
+
+    slave.poll();
+
+    // ...
+}
+
+uint8_t writeDigitalOut(uint8_t fc, uint16_t address, uint16_t length, void* data)
+{
+    // Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+    // ...
+
+    const char* address_coil_8 = "00008";
+    uint16_t address_coil_8_zero_based = atoi(address_coil_8) - 1;
+
+    if (address == address_coil_8_zero_based)
+    {
+        relay_8_state = slave.readCoilFromBuffer(0);
+        digitalWrite(RELAY_DRIVER_8_PIN, relay_8_state);
+
+        return STATUS_OK;
+    }
+
+    // ...
+
+    return STATUS_ILLEGAL_DATA_ADDRESS;
+}
+```
 
 ---
 
@@ -642,328 +1770,1318 @@ The complete response data frame is: 1 5 0 0 0 0 00 00
 
 #### 1.2.2.1 CORE Write Turn OFF Relay Driver 1
 
-The Relay Module (Slave) shall turn OFF the relay driver 1 when CORE (Master) sends the following message.
+The Relay Module (Slave) shall turn OFF the Relay Driver 1 when CORE (Master) sends the following message.
 
 
 
 
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 01 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 00 |
+| CRC-16 - High Byte                | 0A |
+| CRC-16 - Low Byte                 | 9C  |
 
+The complete response data frame is: 1 5 0 1 0 0 9C 0A
 
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 01 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 00 |
+| CRC-16 - High Byte                | 0A |
+| CRC-16 - Low Byte                 | 9C  |
 
-| Setting                  | Value (HEX)                          |
-| ------------------------ | ------------------------------------ |
-| Slave Address            | 01 |
-| Function Code            | 05 |
-| Coil Address - High Byte | 00 |
-| Coil Address - Low Byte  | 00 |
-| Coil Value - High Byte   | 00 |
-| Coil Value - Low Byte    | 00 |
-| CRC-16 - High Byte       | CA |
-| CRC-16 - Low Byte        | CD  |
+The complete response data frame is: 1 5 0 1 0 0 9C 0A
 
-The complete request data frame is: 01 05 00 00 00 00 CD CA
+---
 
-The Relay Module (Slave) shall respond back to CORE (Master) with the following message when the request is accepted.
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
 
-| Setting                  | Value (HEX)                          |
-| ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
-| Function Code            | 05 |
-| Coil Address - High Byte | 00 |
-| Coil Address - Low Byte  | 00 |
-| Coil Value - High Byte   | 00 |
-| Coil Value - Low Byte    | 00 |
-| CRC-16 - High Byte       | CA |
-| CRC-16 - Low Byte        | CD  |
+| Field                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 5 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
 
-The complete response data frame is: 01 05 00 00 00 00 CD CA
+The complete response data frame is: 1 5 XX XX XX
+
+---
+
+Example CORE (Master) Code:
+
+```arduino
+#include <ModbusMaster.h>
+ModbusMaster node;
+
+HardwareSerial Sender(1);
+
+#define RE_DE_PIN 16
+void preTransmission() digitalWrite(RE_DE_PIN, HIGH);
+void postTransmission() digitalWrite(RE_DE_PIN, LOW);
+
+int device_id = 1
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    pinMode(RE_DE_PIN, OUTPUT);
+    digitalWrite(RE_DE_PIN, LOW);
+
+    node.begin(device_id, Sender);
+    node.preTransmission(preTransmission);
+    node.postTransmission(postTransmission);
+
+    // ...
+}
+
+void loop()
+{
+    // ...
+
+    const char* address_coil_1 = "00001";
+    uint16_t address_coil_1_zero_based = atoi(address_coil_1) - 1;
+
+    ret = node.writeSingleCoil(address_coil_1_zero_based, 0xFF00);
+    if (ret == node.ku8MBSuccess)
+    {
+        // ...
+    }
+    else
+    {
+        // ...
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+#include <ModbusSlave.h>      
+
+HardwareSerial rs485_serial(1);          
+#define RE_DE_PIN 16
+
+Modbus slave(rs485_serial, 1, RE_DE_PIN);
+
+// ...
+
+uint8_t relay_1_state = LOW;
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_WRITE_COILS] = writeDigitalOut; // FC05
+
+    // ...
+
+    slave.begin(9600);
+}
+
+void loop()
+{
+    // ...
+
+    slave.poll();
+
+    // ...
+}
+
+uint8_t writeDigitalOut(uint8_t fc, uint16_t address, uint16_t length, void* data)
+{
+    // Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+    // ...
+
+    const char* address_coil_1 = "00001";
+    uint16_t address_coil_1_zero_based = atoi(address_coil_1) - 1;
+
+    if (address == address_coil_1_zero_based)
+    {
+        relay_1_state = slave.readCoilFromBuffer(0);
+        digitalWrite(RELAY_DRIVER_1_PIN, relay_1_state);
+
+        return STATUS_OK;
+    }
+
+    // ...
+
+    return STATUS_ILLEGAL_DATA_ADDRESS;
+}
+```
 
 ---
 
 #### 1.2.2.2 CORE Write Turn OFF Relay Driver 2
 
-The Relay Module (Slave) shall turn OFF the relay driver 2 when CORE (Master) sends the following message.
+The Relay Module (Slave) shall turn OFF the Relay Driver 2 when CORE (Master) sends the following message.
 
 
 
 
 
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 02 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 00 |
+| CRC-16 - High Byte                | 0A |
+| CRC-16 - Low Byte                 | 6C  |
 
+The complete response data frame is: 1 5 0 2 0 0 6C 0A
 
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 02 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 00 |
+| CRC-16 - High Byte                | 0A |
+| CRC-16 - Low Byte                 | 6C  |
 
-| Setting                  | Value (HEX)                          |
-| ------------------------ | ------------------------------------ |
-| Slave Address            | 01 |
-| Function Code            | 05 |
-| Coil Address - High Byte | 00 |
-| Coil Address - Low Byte  | 01 |
-| Coil Value - High Byte   | 00 |
-| Coil Value - Low Byte    | 00 |
-| CRC-16 - High Byte       | 0A |
-| CRC-16 - Low Byte        | 9C  |
+The complete response data frame is: 1 5 0 2 0 0 6C 0A
 
-The complete request data frame is: 01 05 00 01 00 00 9C 0A
+---
 
-The Relay Module (Slave) shall respond back to CORE (Master) with the following message when the request is accepted.
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
 
-| Setting                  | Value (HEX)                          |
-| ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
-| Function Code            | 05 |
-| Coil Address - High Byte | 00 |
-| Coil Address - Low Byte  | 01 |
-| Coil Value - High Byte   | 00 |
-| Coil Value - Low Byte    | 00 |
-| CRC-16 - High Byte       | 0A |
-| CRC-16 - Low Byte        | 9C  |
+| Field                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 5 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
 
-The complete response data frame is: 01 05 00 01 00 00 9C 0A
+The complete response data frame is: 1 5 XX XX XX
+
+---
+
+Example CORE (Master) Code:
+
+```arduino
+#include <ModbusMaster.h>
+ModbusMaster node;
+
+HardwareSerial Sender(1);
+
+#define RE_DE_PIN 16
+void preTransmission() digitalWrite(RE_DE_PIN, HIGH);
+void postTransmission() digitalWrite(RE_DE_PIN, LOW);
+
+int device_id = 1
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    pinMode(RE_DE_PIN, OUTPUT);
+    digitalWrite(RE_DE_PIN, LOW);
+
+    node.begin(device_id, Sender);
+    node.preTransmission(preTransmission);
+    node.postTransmission(postTransmission);
+
+    // ...
+}
+
+void loop()
+{
+    // ...
+
+    const char* address_coil_2 = "00002";
+    uint16_t address_coil_2_zero_based = atoi(address_coil_2) - 1;
+
+    ret = node.writeSingleCoil(address_coil_2_zero_based, 0xFF00);
+    if (ret == node.ku8MBSuccess)
+    {
+        // ...
+    }
+    else
+    {
+        // ...
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+#include <ModbusSlave.h>      
+
+HardwareSerial rs485_serial(1);          
+#define RE_DE_PIN 16
+
+Modbus slave(rs485_serial, 1, RE_DE_PIN);
+
+// ...
+
+uint8_t relay_2_state = LOW;
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_WRITE_COILS] = writeDigitalOut; // FC05
+
+    // ...
+
+    slave.begin(9600);
+}
+
+void loop()
+{
+    // ...
+
+    slave.poll();
+
+    // ...
+}
+
+uint8_t writeDigitalOut(uint8_t fc, uint16_t address, uint16_t length, void* data)
+{
+    // Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+    // ...
+
+    const char* address_coil_2 = "00002";
+    uint16_t address_coil_2_zero_based = atoi(address_coil_2) - 1;
+
+    if (address == address_coil_2_zero_based)
+    {
+        relay_2_state = slave.readCoilFromBuffer(0);
+        digitalWrite(RELAY_DRIVER_2_PIN, relay_2_state);
+
+        return STATUS_OK;
+    }
+
+    // ...
+
+    return STATUS_ILLEGAL_DATA_ADDRESS;
+}
+```
 
 ---
 
 #### 1.2.2.3 CORE Write Turn OFF Relay Driver 3
 
-The Relay Module (Slave) shall turn OFF the relay driver 3 when CORE (Master) sends the following message.
+The Relay Module (Slave) shall turn OFF the Relay Driver 3 when CORE (Master) sends the following message.
 
 
 
 
 
 
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 03 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 00 |
+| CRC-16 - High Byte                | CA |
+| CRC-16 - Low Byte                 | 3D  |
 
+The complete response data frame is: 1 5 0 3 0 0 3D CA
 
-| Setting                  | Value (HEX)                          |
-| ------------------------ | ------------------------------------ |
-| Slave Address            | 01 |
-| Function Code            | 05 |
-| Coil Address - High Byte | 00 |
-| Coil Address - Low Byte  | 02 |
-| Coil Value - High Byte   | 00 |
-| Coil Value - Low Byte    | 00 |
-| CRC-16 - High Byte       | 0A |
-| CRC-16 - Low Byte        | 6C  |
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 03 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 00 |
+| CRC-16 - High Byte                | CA |
+| CRC-16 - Low Byte                 | 3D  |
 
-The complete request data frame is: 01 05 00 02 00 00 6C 0A
+The complete response data frame is: 1 5 0 3 0 0 3D CA
 
-The Relay Module (Slave) shall respond back to CORE (Master) with the following message when the request is accepted.
+---
 
-| Setting                  | Value (HEX)                          |
-| ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
-| Function Code            | 05 |
-| Coil Address - High Byte | 00 |
-| Coil Address - Low Byte  | 02 |
-| Coil Value - High Byte   | 00 |
-| Coil Value - Low Byte    | 00 |
-| CRC-16 - High Byte       | 0A |
-| CRC-16 - Low Byte        | 6C  |
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
 
-The complete response data frame is: 01 05 00 02 00 00 6C 0A
+| Field                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 5 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 5 XX XX XX
+
+---
+
+Example CORE (Master) Code:
+
+```arduino
+#include <ModbusMaster.h>
+ModbusMaster node;
+
+HardwareSerial Sender(1);
+
+#define RE_DE_PIN 16
+void preTransmission() digitalWrite(RE_DE_PIN, HIGH);
+void postTransmission() digitalWrite(RE_DE_PIN, LOW);
+
+int device_id = 1
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    pinMode(RE_DE_PIN, OUTPUT);
+    digitalWrite(RE_DE_PIN, LOW);
+
+    node.begin(device_id, Sender);
+    node.preTransmission(preTransmission);
+    node.postTransmission(postTransmission);
+
+    // ...
+}
+
+void loop()
+{
+    // ...
+
+    const char* address_coil_3 = "00003";
+    uint16_t address_coil_3_zero_based = atoi(address_coil_3) - 1;
+
+    ret = node.writeSingleCoil(address_coil_3_zero_based, 0xFF00);
+    if (ret == node.ku8MBSuccess)
+    {
+        // ...
+    }
+    else
+    {
+        // ...
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+#include <ModbusSlave.h>      
+
+HardwareSerial rs485_serial(1);          
+#define RE_DE_PIN 16
+
+Modbus slave(rs485_serial, 1, RE_DE_PIN);
+
+// ...
+
+uint8_t relay_3_state = LOW;
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_WRITE_COILS] = writeDigitalOut; // FC05
+
+    // ...
+
+    slave.begin(9600);
+}
+
+void loop()
+{
+    // ...
+
+    slave.poll();
+
+    // ...
+}
+
+uint8_t writeDigitalOut(uint8_t fc, uint16_t address, uint16_t length, void* data)
+{
+    // Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+    // ...
+
+    const char* address_coil_3 = "00003";
+    uint16_t address_coil_3_zero_based = atoi(address_coil_3) - 1;
+
+    if (address == address_coil_3_zero_based)
+    {
+        relay_3_state = slave.readCoilFromBuffer(0);
+        digitalWrite(RELAY_DRIVER_3_PIN, relay_3_state);
+
+        return STATUS_OK;
+    }
+
+    // ...
+
+    return STATUS_ILLEGAL_DATA_ADDRESS;
+}
+```
 
 ---
 
 #### 1.2.2.4 CORE Write Turn OFF Relay Driver 4
 
-The Relay Module (Slave) shall turn OFF the relay driver 4 when CORE (Master) sends the following message.
+The Relay Module (Slave) shall turn OFF the Relay Driver 4 when CORE (Master) sends the following message.
 
 
 
 
 
 
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 04 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 00 |
+| CRC-16 - High Byte                | 0B |
+| CRC-16 - Low Byte                 | 8C  |
 
+The complete response data frame is: 1 5 0 4 0 0 8C 0B
 
-| Setting                  | Value (HEX)                          |
-| ------------------------ | ------------------------------------ |
-| Slave Address            | 01 |
-| Function Code            | 05 |
-| Coil Address - High Byte | 00 |
-| Coil Address - Low Byte  | 03 |
-| Coil Value - High Byte   | 00 |
-| Coil Value - Low Byte    | 00 |
-| CRC-16 - High Byte       | CA |
-| CRC-16 - Low Byte        | 3D  |
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 04 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 00 |
+| CRC-16 - High Byte                | 0B |
+| CRC-16 - Low Byte                 | 8C  |
 
-The complete request data frame is: 01 05 00 03 00 00 3D CA
+The complete response data frame is: 1 5 0 4 0 0 8C 0B
 
-The Relay Module (Slave) shall respond back to CORE (Master) with the following message when the request is accepted.
+---
 
-| Setting                  | Value (HEX)                          |
-| ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
-| Function Code            | 05 |
-| Coil Address - High Byte | 00 |
-| Coil Address - Low Byte  | 03 |
-| Coil Value - High Byte   | 00 |
-| Coil Value - Low Byte    | 00 |
-| CRC-16 - High Byte       | CA |
-| CRC-16 - Low Byte        | 3D  |
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
 
-The complete response data frame is: 01 05 00 03 00 00 3D CA
+| Field                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 5 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 5 XX XX XX
+
+---
+
+Example CORE (Master) Code:
+
+```arduino
+#include <ModbusMaster.h>
+ModbusMaster node;
+
+HardwareSerial Sender(1);
+
+#define RE_DE_PIN 16
+void preTransmission() digitalWrite(RE_DE_PIN, HIGH);
+void postTransmission() digitalWrite(RE_DE_PIN, LOW);
+
+int device_id = 1
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    pinMode(RE_DE_PIN, OUTPUT);
+    digitalWrite(RE_DE_PIN, LOW);
+
+    node.begin(device_id, Sender);
+    node.preTransmission(preTransmission);
+    node.postTransmission(postTransmission);
+
+    // ...
+}
+
+void loop()
+{
+    // ...
+
+    const char* address_coil_4 = "00004";
+    uint16_t address_coil_4_zero_based = atoi(address_coil_4) - 1;
+
+    ret = node.writeSingleCoil(address_coil_4_zero_based, 0xFF00);
+    if (ret == node.ku8MBSuccess)
+    {
+        // ...
+    }
+    else
+    {
+        // ...
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+#include <ModbusSlave.h>      
+
+HardwareSerial rs485_serial(1);          
+#define RE_DE_PIN 16
+
+Modbus slave(rs485_serial, 1, RE_DE_PIN);
+
+// ...
+
+uint8_t relay_4_state = LOW;
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_WRITE_COILS] = writeDigitalOut; // FC05
+
+    // ...
+
+    slave.begin(9600);
+}
+
+void loop()
+{
+    // ...
+
+    slave.poll();
+
+    // ...
+}
+
+uint8_t writeDigitalOut(uint8_t fc, uint16_t address, uint16_t length, void* data)
+{
+    // Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+    // ...
+
+    const char* address_coil_4 = "00004";
+    uint16_t address_coil_4_zero_based = atoi(address_coil_4) - 1;
+
+    if (address == address_coil_4_zero_based)
+    {
+        relay_4_state = slave.readCoilFromBuffer(0);
+        digitalWrite(RELAY_DRIVER_4_PIN, relay_4_state);
+
+        return STATUS_OK;
+    }
+
+    // ...
+
+    return STATUS_ILLEGAL_DATA_ADDRESS;
+}
+```
 
 ---
 
 #### 1.2.2.5 CORE Write Turn OFF Relay Driver 5
 
-The Relay Module (Slave) shall turn OFF the relay driver 5 when CORE (Master) sends the following message.
+The Relay Module (Slave) shall turn OFF the Relay Driver 5 when CORE (Master) sends the following message.
 
 
 
 
 
 
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 05 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 00 |
+| CRC-16 - High Byte                | CB |
+| CRC-16 - Low Byte                 | DD  |
 
+The complete response data frame is: 1 5 0 5 0 0 DD CB
 
-| Setting                  | Value (HEX)                          |
-| ------------------------ | ------------------------------------ |
-| Slave Address            | 01 |
-| Function Code            | 05 |
-| Coil Address - High Byte | 00 |
-| Coil Address - Low Byte  | 04 |
-| Coil Value - High Byte   | 00 |
-| Coil Value - Low Byte    | 00 |
-| CRC-16 - High Byte       | 0B |
-| CRC-16 - Low Byte        | 8C  |
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 05 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 00 |
+| CRC-16 - High Byte                | CB |
+| CRC-16 - Low Byte                 | DD  |
 
-The complete request data frame is: 01 05 00 04 00 00 8C 0B
+The complete response data frame is: 1 5 0 5 0 0 DD CB
 
-The Relay Module (Slave) shall respond back to CORE (Master) with the following message when the request is accepted.
+---
 
-| Setting                  | Value (HEX)                          |
-| ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
-| Function Code            | 05 |
-| Coil Address - High Byte | 00 |
-| Coil Address - Low Byte  | 04 |
-| Coil Value - High Byte   | 00 |
-| Coil Value - Low Byte    | 00 |
-| CRC-16 - High Byte       | 0B |
-| CRC-16 - Low Byte        | 8C  |
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
 
-The complete response data frame is: 01 05 00 04 00 00 8C 0B
+| Field                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 5 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 5 XX XX XX
+
+---
+
+Example CORE (Master) Code:
+
+```arduino
+#include <ModbusMaster.h>
+ModbusMaster node;
+
+HardwareSerial Sender(1);
+
+#define RE_DE_PIN 16
+void preTransmission() digitalWrite(RE_DE_PIN, HIGH);
+void postTransmission() digitalWrite(RE_DE_PIN, LOW);
+
+int device_id = 1
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    pinMode(RE_DE_PIN, OUTPUT);
+    digitalWrite(RE_DE_PIN, LOW);
+
+    node.begin(device_id, Sender);
+    node.preTransmission(preTransmission);
+    node.postTransmission(postTransmission);
+
+    // ...
+}
+
+void loop()
+{
+    // ...
+
+    const char* address_coil_5 = "00005";
+    uint16_t address_coil_5_zero_based = atoi(address_coil_5) - 1;
+
+    ret = node.writeSingleCoil(address_coil_5_zero_based, 0xFF00);
+    if (ret == node.ku8MBSuccess)
+    {
+        // ...
+    }
+    else
+    {
+        // ...
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+#include <ModbusSlave.h>      
+
+HardwareSerial rs485_serial(1);          
+#define RE_DE_PIN 16
+
+Modbus slave(rs485_serial, 1, RE_DE_PIN);
+
+// ...
+
+uint8_t relay_5_state = LOW;
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_WRITE_COILS] = writeDigitalOut; // FC05
+
+    // ...
+
+    slave.begin(9600);
+}
+
+void loop()
+{
+    // ...
+
+    slave.poll();
+
+    // ...
+}
+
+uint8_t writeDigitalOut(uint8_t fc, uint16_t address, uint16_t length, void* data)
+{
+    // Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+    // ...
+
+    const char* address_coil_5 = "00005";
+    uint16_t address_coil_5_zero_based = atoi(address_coil_5) - 1;
+
+    if (address == address_coil_5_zero_based)
+    {
+        relay_5_state = slave.readCoilFromBuffer(0);
+        digitalWrite(RELAY_DRIVER_5_PIN, relay_5_state);
+
+        return STATUS_OK;
+    }
+
+    // ...
+
+    return STATUS_ILLEGAL_DATA_ADDRESS;
+}
+```
 
 ---
 
 #### 1.2.2.6 CORE Write Turn OFF Relay Driver 6
 
-The Relay Module (Slave) shall turn OFF the relay driver 6 when CORE (Master) sends the following message.
+The Relay Module (Slave) shall turn OFF the Relay Driver 6 when CORE (Master) sends the following message.
 
 
 
 
 
 
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 06 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 00 |
+| CRC-16 - High Byte                | CB |
+| CRC-16 - Low Byte                 | 2D  |
 
+The complete response data frame is: 1 5 0 6 0 0 2D CB
 
-| Setting                  | Value (HEX)                          |
-| ------------------------ | ------------------------------------ |
-| Slave Address            | 01 |
-| Function Code            | 05 |
-| Coil Address - High Byte | 00 |
-| Coil Address - Low Byte  | 05 |
-| Coil Value - High Byte   | 00 |
-| Coil Value - Low Byte    | 00 |
-| CRC-16 - High Byte       | CB |
-| CRC-16 - Low Byte        | DD  |
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 06 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 00 |
+| CRC-16 - High Byte                | CB |
+| CRC-16 - Low Byte                 | 2D  |
 
-The complete request data frame is: 01 05 00 05 00 00 DD CB
+The complete response data frame is: 1 5 0 6 0 0 2D CB
 
-The Relay Module (Slave) shall respond back to CORE (Master) with the following message when the request is accepted.
+---
 
-| Setting                  | Value (HEX)                          |
-| ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
-| Function Code            | 05 |
-| Coil Address - High Byte | 00 |
-| Coil Address - Low Byte  | 05 |
-| Coil Value - High Byte   | 00 |
-| Coil Value - Low Byte    | 00 |
-| CRC-16 - High Byte       | CB |
-| CRC-16 - Low Byte        | DD  |
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
 
-The complete response data frame is: 01 05 00 05 00 00 DD CB
+| Field                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 5 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 5 XX XX XX
+
+---
+
+Example CORE (Master) Code:
+
+```arduino
+#include <ModbusMaster.h>
+ModbusMaster node;
+
+HardwareSerial Sender(1);
+
+#define RE_DE_PIN 16
+void preTransmission() digitalWrite(RE_DE_PIN, HIGH);
+void postTransmission() digitalWrite(RE_DE_PIN, LOW);
+
+int device_id = 1
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    pinMode(RE_DE_PIN, OUTPUT);
+    digitalWrite(RE_DE_PIN, LOW);
+
+    node.begin(device_id, Sender);
+    node.preTransmission(preTransmission);
+    node.postTransmission(postTransmission);
+
+    // ...
+}
+
+void loop()
+{
+    // ...
+
+    const char* address_coil_6 = "00006";
+    uint16_t address_coil_6_zero_based = atoi(address_coil_6) - 1;
+
+    ret = node.writeSingleCoil(address_coil_6_zero_based, 0xFF00);
+    if (ret == node.ku8MBSuccess)
+    {
+        // ...
+    }
+    else
+    {
+        // ...
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+#include <ModbusSlave.h>      
+
+HardwareSerial rs485_serial(1);          
+#define RE_DE_PIN 16
+
+Modbus slave(rs485_serial, 1, RE_DE_PIN);
+
+// ...
+
+uint8_t relay_6_state = LOW;
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_WRITE_COILS] = writeDigitalOut; // FC05
+
+    // ...
+
+    slave.begin(9600);
+}
+
+void loop()
+{
+    // ...
+
+    slave.poll();
+
+    // ...
+}
+
+uint8_t writeDigitalOut(uint8_t fc, uint16_t address, uint16_t length, void* data)
+{
+    // Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+    // ...
+
+    const char* address_coil_6 = "00006";
+    uint16_t address_coil_6_zero_based = atoi(address_coil_6) - 1;
+
+    if (address == address_coil_6_zero_based)
+    {
+        relay_6_state = slave.readCoilFromBuffer(0);
+        digitalWrite(RELAY_DRIVER_6_PIN, relay_6_state);
+
+        return STATUS_OK;
+    }
+
+    // ...
+
+    return STATUS_ILLEGAL_DATA_ADDRESS;
+}
+```
 
 ---
 
 #### 1.2.2.7 CORE Write Turn OFF Relay Driver 7
 
-The Relay Module (Slave) shall turn OFF the relay driver 7 when CORE (Master) sends the following message.
+The Relay Module (Slave) shall turn OFF the Relay Driver 7 when CORE (Master) sends the following message.
 
 
 
 
 
 
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 07 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 00 |
+| CRC-16 - High Byte                | 0B |
+| CRC-16 - Low Byte                 | 7C  |
 
+The complete response data frame is: 1 5 0 7 0 0 7C 0B
 
-| Setting                  | Value (HEX)                          |
-| ------------------------ | ------------------------------------ |
-| Slave Address            | 01 |
-| Function Code            | 05 |
-| Coil Address - High Byte | 00 |
-| Coil Address - Low Byte  | 06 |
-| Coil Value - High Byte   | 00 |
-| Coil Value - Low Byte    | 00 |
-| CRC-16 - High Byte       | CB |
-| CRC-16 - Low Byte        | 2D  |
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 07 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 00 |
+| CRC-16 - High Byte                | 0B |
+| CRC-16 - Low Byte                 | 7C  |
 
-The complete request data frame is: 01 05 00 06 00 00 2D CB
+The complete response data frame is: 1 5 0 7 0 0 7C 0B
 
-The Relay Module (Slave) shall respond back to CORE (Master) with the following message when the request is accepted.
+---
 
-| Setting                  | Value (HEX)                          |
-| ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
-| Function Code            | 05 |
-| Coil Address - High Byte | 00 |
-| Coil Address - Low Byte  | 06 |
-| Coil Value - High Byte   | 00 |
-| Coil Value - Low Byte    | 00 |
-| CRC-16 - High Byte       | CB |
-| CRC-16 - Low Byte        | 2D  |
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
 
-The complete response data frame is: 01 05 00 06 00 00 2D CB
+| Field                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 5 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 5 XX XX XX
+
+---
+
+Example CORE (Master) Code:
+
+```arduino
+#include <ModbusMaster.h>
+ModbusMaster node;
+
+HardwareSerial Sender(1);
+
+#define RE_DE_PIN 16
+void preTransmission() digitalWrite(RE_DE_PIN, HIGH);
+void postTransmission() digitalWrite(RE_DE_PIN, LOW);
+
+int device_id = 1
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    pinMode(RE_DE_PIN, OUTPUT);
+    digitalWrite(RE_DE_PIN, LOW);
+
+    node.begin(device_id, Sender);
+    node.preTransmission(preTransmission);
+    node.postTransmission(postTransmission);
+
+    // ...
+}
+
+void loop()
+{
+    // ...
+
+    const char* address_coil_7 = "00007";
+    uint16_t address_coil_7_zero_based = atoi(address_coil_7) - 1;
+
+    ret = node.writeSingleCoil(address_coil_7_zero_based, 0xFF00);
+    if (ret == node.ku8MBSuccess)
+    {
+        // ...
+    }
+    else
+    {
+        // ...
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+#include <ModbusSlave.h>      
+
+HardwareSerial rs485_serial(1);          
+#define RE_DE_PIN 16
+
+Modbus slave(rs485_serial, 1, RE_DE_PIN);
+
+// ...
+
+uint8_t relay_7_state = LOW;
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_WRITE_COILS] = writeDigitalOut; // FC05
+
+    // ...
+
+    slave.begin(9600);
+}
+
+void loop()
+{
+    // ...
+
+    slave.poll();
+
+    // ...
+}
+
+uint8_t writeDigitalOut(uint8_t fc, uint16_t address, uint16_t length, void* data)
+{
+    // Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+    // ...
+
+    const char* address_coil_7 = "00007";
+    uint16_t address_coil_7_zero_based = atoi(address_coil_7) - 1;
+
+    if (address == address_coil_7_zero_based)
+    {
+        relay_7_state = slave.readCoilFromBuffer(0);
+        digitalWrite(RELAY_DRIVER_7_PIN, relay_7_state);
+
+        return STATUS_OK;
+    }
+
+    // ...
+
+    return STATUS_ILLEGAL_DATA_ADDRESS;
+}
+```
 
 ---
 
 #### 1.2.2.8 CORE Write Turn OFF Relay Driver 8
 
-The Relay Module (Slave) shall turn OFF the relay driver 8 when CORE (Master) sends the following message.
+The Relay Module (Slave) shall turn OFF the Relay Driver 8 when CORE (Master) sends the following message.
 
 
 
 
 
 
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 08 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 00 |
+| CRC-16 - High Byte                | 08 |
+| CRC-16 - Low Byte                 | 4C  |
 
+The complete response data frame is: 1 5 0 8 0 0 4C 08
 
-| Setting                  | Value (HEX)                          |
-| ------------------------ | ------------------------------------ |
-| Slave Address            | 01 |
-| Function Code            | 05 |
-| Coil Address - High Byte | 00 |
-| Coil Address - Low Byte  | 07 |
-| Coil Value - High Byte   | 00 |
-| Coil Value - Low Byte    | 00 |
-| CRC-16 - High Byte       | 0B |
-| CRC-16 - Low Byte        | 7C  |
+| Field                             | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 01 |
+| Function Code                     | 05 |
+| Output Address - High Byte        | 00 |
+| Output Address - Low Byte         | 08 |
+| Output Value - High Byte          | 00 |
+| Output Value - Low Byte           | 00 |
+| CRC-16 - High Byte                | 08 |
+| CRC-16 - Low Byte                 | 4C  |
 
-The complete request data frame is: 01 05 00 07 00 00 7C 0B
+The complete response data frame is: 1 5 0 8 0 0 4C 08
 
-The Relay Module (Slave) shall respond back to CORE (Master) with the following message when the request is accepted.
+---
 
-| Setting                  | Value (HEX)                          |
-| ------------------------ | ------------------------------------ |
-| Slave Address                 | 01 |
-| Function Code            | 05 |
-| Coil Address - High Byte | 00 |
-| Coil Address - Low Byte  | 07 |
-| Coil Value - High Byte   | 00 |
-| Coil Value - Low Byte    | 00 |
-| CRC-16 - High Byte       | 0B |
-| CRC-16 - Low Byte        | 7C  |
+The Relay Module (Slave) shall respond to CORE (Master) with an Error code if the request is not valid using the following message.
 
-The complete response data frame is: 01 05 00 07 00 00 7C 0B
+| Field                           | Value (HEX)                          |
+| --------------------------------- | ------------------------------------ |
+| Slave Address                     | 1 |
+| Function Code                     | 5 |
+| Exception Code                    | XX |
+| CRC-16 - High Byte                | XX |
+| CRC-16 - Low Byte                 | XX |
+
+The complete response data frame is: 1 5 XX XX XX
+
+---
+
+Example CORE (Master) Code:
+
+```arduino
+#include <ModbusMaster.h>
+ModbusMaster node;
+
+HardwareSerial Sender(1);
+
+#define RE_DE_PIN 16
+void preTransmission() digitalWrite(RE_DE_PIN, HIGH);
+void postTransmission() digitalWrite(RE_DE_PIN, LOW);
+
+int device_id = 1
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    pinMode(RE_DE_PIN, OUTPUT);
+    digitalWrite(RE_DE_PIN, LOW);
+
+    node.begin(device_id, Sender);
+    node.preTransmission(preTransmission);
+    node.postTransmission(postTransmission);
+
+    // ...
+}
+
+void loop()
+{
+    // ...
+
+    const char* address_coil_8 = "00008";
+    uint16_t address_coil_8_zero_based = atoi(address_coil_8) - 1;
+
+    ret = node.writeSingleCoil(address_coil_8_zero_based, 0xFF00);
+    if (ret == node.ku8MBSuccess)
+    {
+        // ...
+    }
+    else
+    {
+        // ...
+    }
+
+    // ...
+}
+```
+
+---
+
+Example Module Realy (Slave) Code:
+
+```arduino
+#include <ModbusSlave.h>      
+
+HardwareSerial rs485_serial(1);          
+#define RE_DE_PIN 16
+
+Modbus slave(rs485_serial, 1, RE_DE_PIN);
+
+// ...
+
+uint8_t relay_8_state = LOW;
+
+// ...
+
+void setup() 
+{
+    // ...
+
+    slave.cbVector[CB_WRITE_COILS] = writeDigitalOut; // FC05
+
+    // ...
+
+    slave.begin(9600);
+}
+
+void loop()
+{
+    // ...
+
+    slave.poll();
+
+    // ...
+}
+
+uint8_t writeDigitalOut(uint8_t fc, uint16_t address, uint16_t length, void* data)
+{
+    // Serial.printf("FC=%u, Address=%u, Length=%u -> ", fc, address, length);
+
+    // ...
+
+    const char* address_coil_8 = "00008";
+    uint16_t address_coil_8_zero_based = atoi(address_coil_8) - 1;
+
+    if (address == address_coil_8_zero_based)
+    {
+        relay_8_state = slave.readCoilFromBuffer(0);
+        digitalWrite(RELAY_DRIVER_8_PIN, relay_8_state);
+
+        return STATUS_OK;
+    }
+
+    // ...
+
+    return STATUS_ILLEGAL_DATA_ADDRESS;
+}
+```
 
 ---
 

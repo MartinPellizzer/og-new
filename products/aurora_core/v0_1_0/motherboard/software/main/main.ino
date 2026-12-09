@@ -1,0 +1,35 @@
+
+// NEXTION (;nextion)
+enum Nextion_Pages {
+  P_SPLASH,
+  P_HOME,
+};
+
+const uint8_t BUFFER_SIZE = 20;
+typedef struct nextion_t {  
+  uint8_t inputs_buff[BUFFER_SIZE];
+  uint8_t bytestream_receiving = 0;
+  uint32_t bytestream_millis = 0;
+  uint32_t bytestream_buff_index = 0;
+  int16_t page_old = -1;
+  int16_t page_cur = 0;
+} nextion_t;
+nextion_t nextion = {};
+
+void setup() 
+{
+  Serial.begin(9600);
+  Serial2.begin(9600, SERIAL_8N1, 27, 14);
+
+  delay(3000);
+  nextion.page_cur = 1;
+  Serial.println("setup");
+}
+
+void loop() 
+{
+
+  // ;nextion
+  nextion_manager();
+}
+
