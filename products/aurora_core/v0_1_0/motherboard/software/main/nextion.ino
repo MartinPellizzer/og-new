@@ -1,3 +1,22 @@
+// home
+uint8_t cmd_p_home_goto_settings[BUFFER_SIZE] = { 101, 1, 11, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+// password
+uint8_t cmd_p_password_back[BUFFER_SIZE] = { 101, 2, 15, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+uint8_t cmd_p_password_ok[BUFFER_SIZE] = { 101, 2, 16, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+
+bool nextion_array_compare(uint8_t *a, uint8_t *b) 
+{
+  for (uint8_t i = 0; i < BUFFER_SIZE; i++) 
+  {
+    if (a[i] != b[i]) 
+    {
+      return false;
+    }
+  }
+  return true;
+}
 
 void nextion_debug_serial() 
 {
@@ -19,11 +38,89 @@ void nextion_clear_buffer()
 
 void nextion_input_p_home()
 {
+  if (state.is_on_cur == 0)
+  {
+    if (nextion_array_compare(cmd_p_home_goto_settings, nextion.inputs_buff)) nextion.page_cur = P_PASSWORD;
+  }
 } 
+
+void nextion_input_p_password()
+{
+  if (nextion_array_compare(cmd_p_password_back, nextion.inputs_buff)) 
+  {
+    nextion.page_cur = P_HOME;
+    // password.password_errata_cur = 0;
+    // // clear password
+    // for (int i = 0; i < PASSWORD_DIGITS_NUM; i++)
+    // {
+    //   password.digits_cur[i] = -1;
+    // }
+    // password.digit_counter = 0;
+  }
+  if (nextion_array_compare(cmd_p_password_ok, nextion.inputs_buff)) 
+  {
+    // TODO: test only, remove the next line when done testing
+    nextion.page_cur = P_SET_ADMIN;
+    // // valid password?
+    // int8_t valid_password = 1;
+    // {
+    //   valid_password = 1;
+    //   for (int i = 0; i < PASSWORD_DIGITS_NUM; i++)
+    //   {
+    //     if (password.digits_cur[i] != password.digits_password[i])
+    //     {
+    //       valid_password = 0;
+    //       password.password_errata_cur = 1;
+    //       break;
+    //     }
+    //   }
+    //   if (valid_password)
+    //   {
+    //     p_set_cur = P_SET_OPERATOR;
+    //     nextion.page_cur = p_set_cur;
+    //     password.password_errata_cur = 0;
+    //     // clear password
+    //     for (int i = 0; i < PASSWORD_DIGITS_NUM; i++)
+    //     {
+    //       password.digits_cur[i] = -1;
+    //     }
+    //     password.digit_counter = 0;
+    //     Serial.println("LOGIN AS OPERATOR");
+    //   }
+    // }
+    // if (!valid_password)
+    // {
+    //   valid_password = 1;
+    //   for (int i = 0; i < PASSWORD_DIGITS_NUM; i++)
+    //   {
+    //     if (password.digits_cur[i] != password.digits_password_ozonogroup[i])
+    //     {
+    //       valid_password = 0;
+    //       password.password_errata_cur = 1;
+    //       break;
+    //     }
+    //   }
+    //   if (valid_password)
+    //   {
+    //     p_set_cur = P_SET_OZONOGROUP;
+    //     nextion.page_cur = p_set_cur;
+    //     password.password_errata_cur = 0;
+    //     // clear password
+    //     for (int i = 0; i < PASSWORD_DIGITS_NUM; i++)
+    //     {
+    //       password.digits_cur[i] = -1;
+    //     }
+    //     password.digit_counter = 0;
+    //     Serial.println("LOGIN AS OZONOGROUP");
+    //   }
+    // }
+  }
+}
 
 void nextion_eval_serial() 
 {
   /**/ if (nextion.page_cur == P_HOME)              nextion_input_p_home();
+  else if (nextion.page_cur == P_PASSWORD)          nextion_input_p_password();
 }
 
 // PAGE HOME (;home)
@@ -39,6 +136,44 @@ void nextion_update_page_home(uint8_t force_refresh)
   }
 }
 
+void nextion_update_page_password(uint8_t force_refresh) 
+{
+  if (force_refresh) 
+  {
+    uint8_t _buffer[] = { 0x70, 0x61, 0x67, 0x65, 0x20, 0x70, 0x5F, 0x70, 0x61, 0x73, 0x73, 0x77, 0x6F, 0x72, 0x64, 0xff, 0xff, 0xff };
+    for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+    {
+      Serial2.write(_buffer[i]);
+    }
+  }
+}
+
+void nextion_update_page_set(uint8_t force_refresh) 
+{
+  // if (p_set_cur == P_SET_ADMIN)
+  // {
+    if (force_refresh) 
+    {
+      uint8_t _buffer[] = { 0x70, 0x61, 0x67, 0x65, 0x20, 0x70, 0x5F, 0x73, 0x65, 0x74, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+  // }
+  // else if (p_set_cur == P_SET_OZONOGROUP)
+  // {
+  //   if (force_refresh) 
+  //   {
+  //     uint8_t _buffer[] = { 0x70, 0x61, 0x67, 0x65, 0x20, 0x70, 0x5F, 0x73, 0x65, 0x74, 0x5F, 0x6F, 0x67, 0xff, 0xff, 0xff };
+  //     for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+  //     {
+  //       Serial2.write(_buffer[i]);
+  //     }
+  //   }
+  // }
+}
+
 void nextion_update() 
 {
   uint8_t force_refresh = 0;
@@ -48,6 +183,8 @@ void nextion_update()
     force_refresh = 1;
   }
   /**/ if (nextion.page_cur == P_HOME)                        nextion_update_page_home(force_refresh);
+  else if (nextion.page_cur == P_PASSWORD)                    nextion_update_page_password(force_refresh);
+  else if (nextion.page_cur == P_SET_ADMIN)                   nextion_update_page_set(force_refresh);
 }
 
 void nextion_inputs() 

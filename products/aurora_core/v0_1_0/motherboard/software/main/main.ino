@@ -1,8 +1,18 @@
 
+
+// STATE (;state)
+typedef struct state_t {  
+  int8_t is_on_old = -1;
+  int8_t is_on_cur = 0;
+} state_t;
+state_t state = {};
+
 // NEXTION (;nextion)
 enum Nextion_Pages {
   P_SPLASH,
   P_HOME,
+  P_PASSWORD,
+  P_SET_ADMIN,
 };
 
 const uint8_t BUFFER_SIZE = 20;
@@ -15,6 +25,7 @@ typedef struct nextion_t {
   int16_t page_cur = 0;
 } nextion_t;
 nextion_t nextion = {};
+
 
 void setup() 
 {
