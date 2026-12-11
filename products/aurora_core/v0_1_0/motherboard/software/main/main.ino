@@ -13,6 +13,7 @@ enum Nextion_Pages {
   P_HOME,
   P_PASSWORD,
   P_SET_ADMIN,
+  P_POWER,
 };
 
 const uint8_t BUFFER_SIZE = 20;

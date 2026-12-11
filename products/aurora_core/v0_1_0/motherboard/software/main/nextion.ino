@@ -5,6 +5,12 @@ uint8_t cmd_p_home_goto_settings[BUFFER_SIZE] = { 101, 1, 11, 1, 255, 255, 255, 
 uint8_t cmd_p_password_back[BUFFER_SIZE] = { 101, 2, 15, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 uint8_t cmd_p_password_ok[BUFFER_SIZE] = { 101, 2, 16, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
+// settings
+uint8_t cmd_p_set_back[BUFFER_SIZE] = { 101, 3, 3, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+uint8_t cmd_p_set_goto_ozone_power[BUFFER_SIZE] = { 101, 3, 4, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+// power
+uint8_t cmd_p_power_back[BUFFER_SIZE] = { 101, 4, 3, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 bool nextion_array_compare(uint8_t *a, uint8_t *b) 
 {
@@ -117,10 +123,32 @@ void nextion_input_p_password()
   }
 }
 
+void nextion_input_p_set()
+{
+  if (nextion_array_compare(cmd_p_set_back, nextion.inputs_buff)) 
+  {
+    nextion.page_cur = P_HOME;
+  }
+  else if (nextion_array_compare(cmd_p_set_goto_ozone_power, nextion.inputs_buff))
+  {
+    nextion.page_cur = P_POWER;
+  }
+}
+
+void nextion_input_p_power()
+{
+  if (nextion_array_compare(cmd_p_power_back, nextion.inputs_buff)) 
+  {
+    nextion.page_cur = P_SET_ADMIN;
+  }
+}
+
 void nextion_eval_serial() 
 {
-  /**/ if (nextion.page_cur == P_HOME)              nextion_input_p_home();
-  else if (nextion.page_cur == P_PASSWORD)          nextion_input_p_password();
+  /**/ if (nextion.page_cur == P_HOME)                        nextion_input_p_home();
+  else if (nextion.page_cur == P_PASSWORD)                    nextion_input_p_password();
+  else if (nextion.page_cur == P_SET_ADMIN)                   nextion_input_p_set();
+  else if (nextion.page_cur == P_POWER)                       nextion_input_p_power();
 }
 
 // PAGE HOME (;home)
@@ -174,6 +202,17 @@ void nextion_update_page_set(uint8_t force_refresh)
   // }
 }
 
+void nextion_update_page_power(uint8_t force_refresh) 
+{
+  if (force_refresh) 
+  {
+    uint8_t _buffer[] = { 0x70, 0x61, 0x67, 0x65, 0x20, 0x70, 0x5F, 0x73, 0x65, 0x74, 0x5F, 0x6C, 0x73, 0x74, 0xff, 0xff, 0xff };
+    for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+    {
+      Serial2.write(_buffer[i]);
+    }
+  }
+}
 void nextion_update() 
 {
   uint8_t force_refresh = 0;
@@ -185,6 +224,7 @@ void nextion_update()
   /**/ if (nextion.page_cur == P_HOME)                        nextion_update_page_home(force_refresh);
   else if (nextion.page_cur == P_PASSWORD)                    nextion_update_page_password(force_refresh);
   else if (nextion.page_cur == P_SET_ADMIN)                   nextion_update_page_set(force_refresh);
+  else if (nextion.page_cur == P_POWER)                       nextion_update_page_power(force_refresh);
 }
 
 void nextion_inputs() 
