@@ -1,4 +1,7 @@
-
+#include <ModbusMaster.h>
+ModbusMaster node;
+HardwareSerial Sender(1);
+#define RE_DE_PIN 16
 
 // STATE (;state)
 typedef struct state_t {  
@@ -10,7 +13,9 @@ typedef struct state_t {
 } state_t;
 state_t state = {};
 
+///////////////////////////////////////////////////////////////////////
 // NEXTION (;nextion)
+///////////////////////////////////////////////////////////////////////
 enum Nextion_Pages {
   P_SPLASH,
   P_HOME,
@@ -18,7 +23,6 @@ enum Nextion_Pages {
   P_SET_ADMIN,
   P_POWER,
 };
-
 const uint8_t BUFFER_SIZE = 20;
 typedef struct nextion_t {  
   uint8_t inputs_buff[BUFFER_SIZE];
@@ -40,14 +44,37 @@ typedef struct parameters_t {
 } parameters_t;
 parameters_t parameters = {};
 
+void preTransmission()
+{
+  digitalWrite(RE_DE_PIN, HIGH);
+}
+
+void postTransmission()
+{
+  digitalWrite(RE_DE_PIN, LOW);
+}
+
 void setup() 
 {
   Serial.begin(9600);
   Serial2.begin(9600, SERIAL_8N1, 27, 14);
+  Sender.begin(9600, SERIAL_8N1, 17, 4);
+  pinMode(RE_DE_PIN, OUTPUT);
+  digitalWrite(RE_DE_PIN, LOW);
+
+  // communicate with Modbus slave ID 1 over Serial (port 0)
+  node.begin(1, Sender);
+  node.preTransmission(preTransmission);
+  node.postTransmission(postTransmission);
 
   delay(3000);
   nextion.page_cur = 1;
   Serial.println("setup");
+
+  // COILS MODBUS (TEST)
+  const char* address_coil_1 = "00001";
+  uint16_t address_coil_1_zero_based = atoi(address_coil_1) - 1;
+  int ret = node.writeSingleCoil(address_coil_1_zero_based, state.state_mode_manual_tmp);
 }
 
 void loop() 

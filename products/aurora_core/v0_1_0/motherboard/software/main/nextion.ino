@@ -11,6 +11,7 @@ uint8_t cmd_p_set_goto_ozone_power[BUFFER_SIZE] = { 101, 3, 4, 1, 255, 255, 255,
 
 // settings list 4
 uint8_t cmd_p_set_list_4_back[BUFFER_SIZE] = { 101, 4, 3, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+uint8_t cmd_p_set_list_4_save[BUFFER_SIZE] = { 101, 4, 4, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 uint8_t cmd_p_set_list_4_toggle[BUFFER_SIZE] = { 101, 4, 15, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 uint8_t cmd_p_set_list_4_item1_left[BUFFER_SIZE] = { 101, 4, 17, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 uint8_t cmd_p_set_list_4_item1_right[BUFFER_SIZE] = { 101, 4, 20, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
@@ -140,9 +141,25 @@ void nextion_input_p_set()
 
 void nextion_input_p_power()
 {
-  if (nextion_array_compare(cmd_p_set_list_4_back, nextion.inputs_buff)) 
+  if (0) {}
+  else if (nextion_array_compare(cmd_p_set_list_4_back, nextion.inputs_buff)) 
   {
     nextion.page_cur = P_SET_ADMIN;
+  }
+  else if (nextion_array_compare(cmd_p_set_list_4_save, nextion.inputs_buff)) 
+  {
+    nextion.page_cur = P_SET_ADMIN;
+    // SAVE ON RAM
+    state.state_mode_manual_cur = state.state_mode_manual_tmp;
+    parameters.o3_power_manual_cur = parameters.o3_power_manual_tmp;
+    // cycle.custom_minutes_working_cur = cycle.custom_minutes_working_tmp;
+    // cycle.custom_minutes_resting_cur = cycle.custom_minutes_resting_tmp;
+    // cycle.custom_cycles_num_cur = cycle.custom_cycles_num_tmp;
+    // SAVE ON EEPROM (FLASH)
+    // eeprom_write_uint16(CUSTOM_STATE_CUR, cycle.custom_state_cur);
+    // eeprom_write_uint16(CUSTOM_MINUTES_WORKING_CUR, cycle.custom_minutes_working_cur);
+    // eeprom_write_uint16(CUSTOM_MINUTES_RESTING_CUR, cycle.custom_minutes_resting_cur);
+    // eeprom_write_uint16(CUSTOM_CYCLES_NUM_CUR, cycle.custom_cycles_num_cur);
   }
   else if (nextion_array_compare(cmd_p_set_list_4_toggle, nextion.inputs_buff)) 
   {
