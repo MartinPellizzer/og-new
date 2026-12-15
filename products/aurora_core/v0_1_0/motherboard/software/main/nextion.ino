@@ -12,6 +12,8 @@ uint8_t cmd_p_set_goto_ozone_power[BUFFER_SIZE] = { 101, 3, 4, 1, 255, 255, 255,
 // settings list 4
 uint8_t cmd_p_set_list_4_back[BUFFER_SIZE] = { 101, 4, 3, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 uint8_t cmd_p_set_list_4_toggle[BUFFER_SIZE] = { 101, 4, 15, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+uint8_t cmd_p_set_list_4_item1_left[BUFFER_SIZE] = { 101, 4, 17, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+uint8_t cmd_p_set_list_4_item1_right[BUFFER_SIZE] = { 101, 4, 20, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 bool nextion_array_compare(uint8_t *a, uint8_t *b) 
 {
@@ -153,6 +155,35 @@ void nextion_input_p_power()
       state.state_mode_manual_tmp = 1;
     }
   }
+  else if (nextion_array_compare(cmd_p_set_list_4_item1_left, nextion.inputs_buff)) 
+  {
+    if (state.state_mode_manual_tmp == 1) 
+    {
+      if (parameters.o3_power_manual_tmp > 0)
+      {
+        parameters.o3_power_manual_tmp -= 1;
+      }
+    }
+    else
+    {
+      Serial.println("Toggle disable");
+    }
+  }
+  else if (nextion_array_compare(cmd_p_set_list_4_item1_right, nextion.inputs_buff)) 
+  {
+    if (state.state_mode_manual_tmp == 1) 
+    {
+      if (parameters.o3_power_manual_tmp < 50)
+      {
+        parameters.o3_power_manual_tmp += 1;
+      }
+    }
+    else
+    {
+      Serial.println("Toggle disable");
+    }
+  }
+  
 }
 
 // PAGE HOME (;home)
@@ -210,16 +241,18 @@ void nextion_update_page_set(uint8_t force_refresh)
 
 void nextion_update_page_power(uint8_t force_refresh) 
 {
-  if (force_refresh) 
+  if (force_refresh)
   {
     {
       uint8_t _buffer[] = { 0x70, 0x61, 0x67, 0x65, 0x20, 0x70, 0x5F, 0x73, 0x65, 0x74, 0x5F, 0x6C, 0x73, 0x74, 0xff, 0xff, 0xff };
-      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++)
       {
         Serial2.write(_buffer[i]);
       }
       state.state_mode_manual_old = -1;
       state.state_mode_manual_tmp = state.state_mode_manual_cur;
+      parameters.o3_power_manual_old = -1;
+      parameters.o3_power_manual_tmp = parameters.o3_power_manual_cur;
     }
   }
   
@@ -307,6 +340,46 @@ void nextion_update_page_power(uint8_t force_refresh)
         // OPTION 1 - icon 2
         {
           uint8_t _buffer[] = { 0x70, 0x6F, 0x30, 0x33, 0x2E, 0x70, 0x69, 0x63, 0x3D, 0x31, 0x31, 0xff, 0xff, 0xff };
+          for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+          {
+            Serial2.write(_buffer[i]);
+          }
+        }
+      }
+    }
+  }
+  
+  if (force_refresh || parameters.o3_power_manual_old != parameters.o3_power_manual_tmp) 
+  {
+    parameters.o3_power_manual_old = parameters.o3_power_manual_tmp;
+    {
+      // OPTION 1 - content val
+      {
+        // print 1 digit
+        if (parameters.o3_power_manual_tmp < 10)
+        {
+          uint8_t _buffer[] = { 0x74, 0x6D, 0x30, 0x31, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x30, 0x22, 0xff, 0xff, 0xff };
+          _buffer[10] = (parameters.o3_power_manual_tmp % 10 / 1) + 0x30;
+          for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+          {
+            Serial2.write(_buffer[i]);
+          }
+        }
+        // print 2 digits
+        else if (parameters.o3_power_manual_tmp < 100)
+        {
+          uint8_t _buffer[] = { 0x74, 0x6D, 0x30, 0x31, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x30, 0x30, 0x22, 0xff, 0xff, 0xff };
+          _buffer[10] = (parameters.o3_power_manual_tmp % 100 / 10) + 0x30;
+          _buffer[11] = (parameters.o3_power_manual_tmp % 10 / 1) + 0x30;
+          for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+          {
+            Serial2.write(_buffer[i]);
+          }
+        }
+        // print err > 2 digits
+        else
+        {
+          uint8_t _buffer[] = { 0x74, 0x6D, 0x30, 0x31, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x45, 0x52, 0x52, 0x3A, 0x20, 0x33, 0x2B, 0x20, 0x4E, 0x55, 0x4D, 0x45, 0x52, 0x49, 0x22, 0xff, 0xff, 0xff };
           for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
           {
             Serial2.write(_buffer[i]);

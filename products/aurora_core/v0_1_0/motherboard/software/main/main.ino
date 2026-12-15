@@ -30,6 +30,15 @@ typedef struct nextion_t {
 } nextion_t;
 nextion_t nextion = {};
 
+///////////////////////////////////////////////////////////////////////
+// ;power
+///////////////////////////////////////////////////////////////////////
+typedef struct parameters_t {
+  int8_t o3_power_manual_old = -2;
+  int8_t o3_power_manual_tmp = -1;
+  int8_t o3_power_manual_cur = 0;
+} parameters_t;
+parameters_t parameters = {};
 
 void setup() 
 {
