@@ -8,11 +8,12 @@ uint8_t cmd_p_password_ok[BUFFER_SIZE] = { 101, 2, 16, 1, 255, 255, 255, 0, 0, 0
 // settings
 uint8_t cmd_p_set_back[BUFFER_SIZE] = { 101, 3, 3, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 uint8_t cmd_p_set_goto_ozone_power[BUFFER_SIZE] = { 101, 3, 4, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+uint8_t cmd_p_set_goto_calendar[BUFFER_SIZE] = { 101, 3, 8, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 // settings list 4
 uint8_t cmd_p_set_list_4_back[BUFFER_SIZE] = { 101, 4, 3, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 uint8_t cmd_p_set_list_4_save[BUFFER_SIZE] = { 101, 4, 4, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-uint8_t cmd_p_set_list_4_toggle[BUFFER_SIZE] = { 101, 4, 15, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+uint8_t cmd_p_set_list_4_item0_right[BUFFER_SIZE] = { 101, 4, 15, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 uint8_t cmd_p_set_list_4_item1_left[BUFFER_SIZE] = { 101, 4, 17, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 uint8_t cmd_p_set_list_4_item1_right[BUFFER_SIZE] = { 101, 4, 20, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
@@ -137,6 +138,10 @@ void nextion_input_p_set()
   {
     nextion.page_cur = P_POWER;
   }
+  else if (nextion_array_compare(cmd_p_set_goto_calendar, nextion.inputs_buff))
+  {
+    nextion.page_cur = P_CALENDAR;
+  }
 }
 
 void nextion_input_p_power()
@@ -161,7 +166,7 @@ void nextion_input_p_power()
     // eeprom_write_uint16(CUSTOM_MINUTES_RESTING_CUR, cycle.custom_minutes_resting_cur);
     // eeprom_write_uint16(CUSTOM_CYCLES_NUM_CUR, cycle.custom_cycles_num_cur);
   }
-  else if (nextion_array_compare(cmd_p_set_list_4_toggle, nextion.inputs_buff)) 
+  else if (nextion_array_compare(cmd_p_set_list_4_item0_right, nextion.inputs_buff)) 
   {
     if (state.state_mode_manual_tmp == 1) 
     {
@@ -200,7 +205,68 @@ void nextion_input_p_power()
       Serial.println("Toggle disable");
     }
   }
-  
+}
+void nextion_input_p_calendar()
+{
+  if (0) {}
+  else if (nextion_array_compare(cmd_p_set_list_4_back, nextion.inputs_buff)) 
+  {
+    nextion.page_cur = P_SET_ADMIN;
+  }
+  else if (nextion_array_compare(cmd_p_set_list_4_save, nextion.inputs_buff)) 
+  {
+    nextion.page_cur = P_SET_ADMIN;
+    // SAVE ON RAM
+    // state.state_mode_manual_cur = state.state_mode_manual_tmp;
+    // parameters.o3_power_manual_cur = parameters.o3_power_manual_tmp;
+    // cycle.custom_minutes_working_cur = cycle.custom_minutes_working_tmp;
+    // cycle.custom_minutes_resting_cur = cycle.custom_minutes_resting_tmp;
+    // cycle.custom_cycles_num_cur = cycle.custom_cycles_num_tmp;
+    // SAVE ON EEPROM (FLASH)
+    // eeprom_write_uint16(CUSTOM_STATE_CUR, cycle.custom_state_cur);
+    // eeprom_write_uint16(CUSTOM_MINUTES_WORKING_CUR, cycle.custom_minutes_working_cur);
+    // eeprom_write_uint16(CUSTOM_MINUTES_RESTING_CUR, cycle.custom_minutes_resting_cur);
+    // eeprom_write_uint16(CUSTOM_CYCLES_NUM_CUR, cycle.custom_cycles_num_cur);
+  }
+  else if (nextion_array_compare(cmd_p_set_list_4_item0_right, nextion.inputs_buff)) 
+  {
+    if (state.calendar_tmp == 1) 
+    {
+      state.calendar_tmp = 0;
+    }
+    else if (state.calendar_tmp == 0) 
+    {
+      state.calendar_tmp = 1;
+    }
+  }
+  // else if (nextion_array_compare(cmd_p_set_list_4_item1_left, nextion.inputs_buff)) 
+  // {
+  //   if (state.state_mode_manual_tmp == 1) 
+  //   {
+  //     if (parameters.o3_power_manual_tmp > 0)
+  //     {
+  //       parameters.o3_power_manual_tmp -= 1;
+  //     }
+  //   }
+  //   else
+  //   {
+  //     Serial.println("Toggle disable");
+  //   }
+  // }
+  // else if (nextion_array_compare(cmd_p_set_list_4_item1_right, nextion.inputs_buff)) 
+  // {
+  //   if (state.state_mode_manual_tmp == 1) 
+  //   {
+  //     if (parameters.o3_power_manual_tmp < 50)
+  //     {
+  //       parameters.o3_power_manual_tmp += 1;
+  //     }
+  //   }
+  //   else
+  //   {
+  //     Serial.println("Toggle disable");
+  //   }
+  // }
 }
 
 // PAGE HOME (;home)
@@ -266,11 +332,11 @@ void nextion_update_page_power(uint8_t force_refresh)
       {
         Serial2.write(_buffer[i]);
       }
-      state.state_mode_manual_old = -1;
-      state.state_mode_manual_tmp = state.state_mode_manual_cur;
-      parameters.o3_power_manual_old = -1;
-      parameters.o3_power_manual_tmp = parameters.o3_power_manual_cur;
     }
+    state.state_mode_manual_old = -1;
+    state.state_mode_manual_tmp = state.state_mode_manual_cur;
+    parameters.o3_power_manual_old = -1;
+    parameters.o3_power_manual_tmp = parameters.o3_power_manual_cur;
   }
   
   if (force_refresh || state.state_mode_manual_old != state.state_mode_manual_tmp) 
@@ -407,12 +473,103 @@ void nextion_update_page_power(uint8_t force_refresh)
   }
 }
 
+
+void nextion_update_page_calendar(uint8_t force_refresh) 
+{
+  if (force_refresh)
+  {
+    {
+      uint8_t _buffer[] = { 0x70, 0x61, 0x67, 0x65, 0x20, 0x70, 0x5F, 0x73, 0x65, 0x74, 0x5F, 0x6C, 0x73, 0x74, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++)
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+    {
+      uint8_t _buffer[] = { 0x74, 0x73, 0x30, 0x30, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x41, 0x62, 0x69, 0x6C, 0x69, 0x74, 0x61, 0x72, 0x65, 0x20, 0x6F, 0x70, 0x7A, 0x69, 0x6F, 0x6E, 0x65, 0x3F, 0x22, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++)
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+    {
+      uint8_t _buffer[] = { 0x74, 0x6D, 0x30, 0x30, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x43, 0x61, 0x6C, 0x65, 0x6E, 0x64, 0x61, 0x72, 0x69, 0x6F, 0x22, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++)
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+    // OPZIONE 1 - header val
+    {
+      uint8_t _buffer[] = { 0x74, 0x73, 0x30, 0x31, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x54, 0x69, 0x70, 0x6F, 0x20, 0x63, 0x61, 0x6C, 0x65, 0x6E, 0x64, 0x61, 0x72, 0x69, 0x6F, 0x20, 0x31, 0x22, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++)
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+    // OPZIONE 1 - content val
+    {
+      uint8_t _buffer[] = { 0x74, 0x6D, 0x30, 0x31, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x47, 0x69, 0x6F, 0x72, 0x6E, 0x61, 0x6C, 0x69, 0x65, 0x72, 0x6F, 0x22, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++)
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+    // OPZIONE 2 - header val
+    {
+      uint8_t _buffer[] = { 0x74, 0x73, 0x30, 0x32, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x54, 0x69, 0x70, 0x6F, 0x20, 0x63, 0x61, 0x6C, 0x65, 0x6E, 0x64, 0x61, 0x72, 0x69, 0x6F, 0x20, 0x32, 0x22, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++)
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+    // OPZIONE 2 - content val
+    {
+      uint8_t _buffer[] = { 0x74, 0x6D, 0x30, 0x32, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x53, 0x65, 0x74, 0x74, 0x69, 0x6D, 0x61, 0x6E, 0x61, 0x6C, 0x65, 0x22, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++)
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+    state.calendar_old = -1;
+    state.calendar_tmp = state.calendar_cur;
+  }
+  if (force_refresh || state.calendar_old != state.calendar_tmp) 
+  {
+    state.calendar_old = state.calendar_tmp;
+    {
+      if (state.calendar_tmp == 1)
+      {
+        // OPTION 0 - switch
+        {
+          uint8_t _buffer[] = { 0x70, 0x6F, 0x30, 0x31, 0x2E, 0x70, 0x69, 0x63, 0x3D, 0x37, 0xff, 0xff, 0xff };
+          for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+          {
+            Serial2.write(_buffer[i]);
+          }
+        }
+      }else
+      {
+        // OPTION 0 - switch
+        {
+          uint8_t _buffer[] = { 0x70, 0x6F, 0x30, 0x31, 0x2E, 0x70, 0x69, 0x63, 0x3D, 0x36, 0xff, 0xff, 0xff };
+          for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+          {
+            Serial2.write(_buffer[i]);
+          }
+        }
+      }
+    }
+  }
+}
+
 void nextion_eval_serial() 
 {
   /**/ if (nextion.page_cur == P_HOME)                        nextion_input_p_home();
   else if (nextion.page_cur == P_PASSWORD)                    nextion_input_p_password();
   else if (nextion.page_cur == P_SET_ADMIN)                   nextion_input_p_set();
   else if (nextion.page_cur == P_POWER)                       nextion_input_p_power();
+  else if (nextion.page_cur == P_CALENDAR)                    nextion_input_p_calendar();
 }
 
 void nextion_inputs() 
@@ -452,6 +609,7 @@ void nextion_update()
   else if (nextion.page_cur == P_PASSWORD)                    nextion_update_page_password(force_refresh);
   else if (nextion.page_cur == P_SET_ADMIN)                   nextion_update_page_set(force_refresh);
   else if (nextion.page_cur == P_POWER)                       nextion_update_page_power(force_refresh);
+  else if (nextion.page_cur == P_CALENDAR)                    nextion_update_page_calendar(force_refresh);
 }
 
 void nextion_manager()

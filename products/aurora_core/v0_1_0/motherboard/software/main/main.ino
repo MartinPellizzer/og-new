@@ -10,6 +10,9 @@ typedef struct state_t {
   int8_t state_mode_manual_tmp = -2;
   int8_t state_mode_manual_old = -1;
   int8_t state_mode_manual_cur = 0;
+  int8_t calendar_tmp = -2;
+  int8_t calendar_old = -1;
+  int8_t calendar_cur = 0;
 } state_t;
 state_t state = {};
 
@@ -22,6 +25,7 @@ enum Nextion_Pages {
   P_PASSWORD,
   P_SET_ADMIN,
   P_POWER,
+  P_CALENDAR,
 };
 const uint8_t BUFFER_SIZE = 20;
 typedef struct nextion_t {  
@@ -79,7 +83,6 @@ void setup()
 
 void loop() 
 {
-
   // ;nextion
   nextion_manager();
 }
