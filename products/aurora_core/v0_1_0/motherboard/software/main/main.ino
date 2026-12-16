@@ -26,6 +26,7 @@ enum Nextion_Pages {
   P_SET_ADMIN,
   P_POWER,
   P_CALENDAR,
+  P_CAL_TIME,
 };
 const uint8_t BUFFER_SIZE = 20;
 typedef struct nextion_t {  

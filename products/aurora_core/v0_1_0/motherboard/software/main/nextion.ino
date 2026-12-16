@@ -19,6 +19,9 @@ uint8_t cmd_p_set_list_4_item1_right[BUFFER_SIZE] = { 101, 4, 20, 1, 255, 255, 2
 uint8_t cmd_p_set_list_4_item2_left[BUFFER_SIZE] = { 101, 4, 18, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 uint8_t cmd_p_set_list_4_item2_right[BUFFER_SIZE] = { 101, 4, 21, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
+// settings calendar week
+uint8_t cmd_p_set_cal_week_back[BUFFER_SIZE] = { 101, 5, 3, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
 bool nextion_array_compare(uint8_t *a, uint8_t *b) 
 {
   for (uint8_t i = 0; i < BUFFER_SIZE; i++) 
@@ -208,6 +211,7 @@ void nextion_input_p_power()
     }
   }
 }
+
 void nextion_input_p_calendar()
 {
   if (0) {}
@@ -248,6 +252,10 @@ void nextion_input_p_calendar()
       parameters.calendar_kind_tmp = 0;
     }
   }
+  else if (nextion_array_compare(cmd_p_set_list_4_item2_left, nextion.inputs_buff)) 
+  {
+    nextion.page_cur = P_CAL_TIME;
+  }
   else if (nextion_array_compare(cmd_p_set_list_4_item2_right, nextion.inputs_buff)) 
   {
     if (state.calendar_tmp == 1)
@@ -283,6 +291,15 @@ void nextion_input_p_calendar()
   //     Serial.println("Toggle disable");
   //   }
   // }
+}
+
+void nextion_input_p_cal_time()
+{
+  if (0) {}
+  else if (nextion_array_compare(cmd_p_set_cal_week_back, nextion.inputs_buff)) 
+  {
+    nextion.page_cur = P_SET_ADMIN;
+  }
 }
 
 // PAGE HOME (;home)
@@ -488,7 +505,6 @@ void nextion_update_page_power(uint8_t force_refresh)
     }
   }
 }
-
 
 void nextion_update_page_calendar(uint8_t force_refresh) 
 {
@@ -917,6 +933,18 @@ void nextion_update_page_calendar(uint8_t force_refresh)
   }
 }
 
+void nextion_update_page_cal_time(uint8_t force_refresh) 
+{
+  if (force_refresh) 
+  {
+    uint8_t _buffer[] = { 0x70, 0x61, 0x67, 0x65, 0x20, 0x70, 0x5F, 0x63, 0x61, 0x6C, 0x65, 0x6E, 0x64, 0x61, 0x72, 0xff, 0xff, 0xff };
+    for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+    {
+      Serial2.write(_buffer[i]);
+    }
+  }
+}
+
 void nextion_eval_serial() 
 {
   /**/ if (nextion.page_cur == P_HOME)                        nextion_input_p_home();
@@ -924,6 +952,7 @@ void nextion_eval_serial()
   else if (nextion.page_cur == P_SET_ADMIN)                   nextion_input_p_set();
   else if (nextion.page_cur == P_POWER)                       nextion_input_p_power();
   else if (nextion.page_cur == P_CALENDAR)                    nextion_input_p_calendar();
+  else if (nextion.page_cur == P_CAL_TIME)                    nextion_input_p_cal_time();
 }
 
 void nextion_inputs() 
@@ -964,6 +993,7 @@ void nextion_update()
   else if (nextion.page_cur == P_SET_ADMIN)                   nextion_update_page_set(force_refresh);
   else if (nextion.page_cur == P_POWER)                       nextion_update_page_power(force_refresh);
   else if (nextion.page_cur == P_CALENDAR)                    nextion_update_page_calendar(force_refresh);
+  else if (nextion.page_cur == P_CAL_TIME)                    nextion_update_page_cal_time(force_refresh);
 }
 
 void nextion_manager()
