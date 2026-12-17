@@ -23,6 +23,18 @@ typedef struct calendar_t {
   int8_t day_of_week_tmp = -2;
   int8_t day_of_week_old = -1;
   int8_t day_of_week_cur = 0;
+  int8_t hour_from_tmp = -2;
+  int8_t hour_from_old = -1;
+  int8_t hour_from_cur = 0;
+  int8_t minute_from_tmp = -2;
+  int8_t minute_from_old = -1;
+  int8_t minute_from_cur = 0;
+  int8_t hour_to_tmp = -2;
+  int8_t hour_to_old = -1;
+  int8_t hour_to_cur = 0;
+  int8_t minute_to_tmp = -2;
+  int8_t minute_to_old = -1;
+  int8_t minute_to_cur = 0;
 } calendar_t;
 calendar_t calendar = {};
 

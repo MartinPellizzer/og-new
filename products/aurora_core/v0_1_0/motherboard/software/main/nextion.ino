@@ -1047,6 +1047,14 @@ void nextion_update_page_cal_add(uint8_t force_refresh)
     {
       Serial2.write(_buffer[i]);
     }
+    calendar.hour_from_old = -1;
+    calendar.hour_from_tmp = calendar.hour_from_cur;
+    calendar.minute_from_old = -1;
+    calendar.minute_from_tmp = calendar.minute_from_cur;
+    calendar.hour_to_old = -1;
+    calendar.hour_to_tmp = calendar.hour_to_cur;
+    calendar.minute_to_old = -1;
+    calendar.minute_to_tmp = calendar.minute_to_cur;
   }
   // DAY
   if (force_refresh || calendar.day_of_week_old != calendar.day_of_week_cur)
@@ -1103,6 +1111,39 @@ void nextion_update_page_cal_add(uint8_t force_refresh)
     else if (calendar.day_of_week_cur == 6)
     {
       uint8_t _buffer[] = { 0x74, 0x6D, 0x30, 0x30, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x53, 0x41, 0x42, 0x41, 0x54, 0x4F, 0x22, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+  }
+  // DA - A
+  if (force_refresh ||  calendar.hour_from_old != calendar.hour_from_tmp ||  calendar.minute_from_old != calendar.minute_from_tmp)
+  {
+    calendar.hour_from_old = calendar.hour_from_tmp;
+    calendar.minute_from_old = calendar.minute_from_tmp;
+    {
+      uint8_t _buffer[] = { 0x74, 0x30, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x44, 0x41, 0x20, 0x30, 0x30, 0x3A, 0x30, 0x30, 0x22, 0xff, 0xff, 0xff };
+      _buffer[11] = (calendar.hour_from_tmp % 100 / 10) + 0x30;
+      _buffer[12] = (calendar.hour_from_tmp % 10 / 1) + 0x30;
+      _buffer[14] = (calendar.minute_from_tmp % 100 / 10) + 0x30;
+      _buffer[15] = (calendar.minute_from_tmp % 10 / 1) + 0x30;
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+  }
+  if (force_refresh || calendar.hour_to_old != calendar.hour_to_tmp || calendar.minute_to_old != calendar.minute_to_tmp)
+  {
+    calendar.hour_to_old = calendar.hour_to_tmp;
+    calendar.minute_to_old = calendar.minute_to_tmp;
+    {
+      uint8_t _buffer[] = { 0x74, 0x31, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x41, 0x20, 0x30, 0x30, 0x3A, 0x30, 0x30, 0x22, 0xff, 0xff, 0xff };
+      _buffer[10] = (calendar.hour_to_tmp % 100 / 10) + 0x30;
+      _buffer[11] = (calendar.hour_to_tmp % 10 / 1) + 0x30;
+      _buffer[13] = (calendar.minute_to_tmp % 100 / 10) + 0x30;
+      _buffer[14] = (calendar.minute_to_tmp % 10 / 1) + 0x30;
       for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
       {
         Serial2.write(_buffer[i]);
