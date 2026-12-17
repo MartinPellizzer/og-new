@@ -17,6 +17,16 @@ typedef struct state_t {
 state_t state = {};
 
 ///////////////////////////////////////////////////////////////////////
+// CALENDAR (;calendar)
+///////////////////////////////////////////////////////////////////////
+typedef struct calendar_t {  
+  int8_t day_of_week_tmp = -2;
+  int8_t day_of_week_old = -1;
+  int8_t day_of_week_cur = 0;
+} calendar_t;
+calendar_t calendar = {};
+
+///////////////////////////////////////////////////////////////////////
 // NEXTION (;nextion)
 ///////////////////////////////////////////////////////////////////////
 enum Nextion_Pages {
@@ -27,6 +37,7 @@ enum Nextion_Pages {
   P_POWER,
   P_CALENDAR,
   P_CAL_TIME,
+  P_CAL_ADD,
 };
 const uint8_t BUFFER_SIZE = 20;
 typedef struct nextion_t {  

@@ -21,6 +21,12 @@ uint8_t cmd_p_set_list_4_item2_right[BUFFER_SIZE] = { 101, 4, 21, 1, 255, 255, 2
 
 // settings calendar week
 uint8_t cmd_p_set_cal_week_back[BUFFER_SIZE] = { 101, 5, 3, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+uint8_t cmd_p_goto_calendar_time0[BUFFER_SIZE] = { 101, 5, 10, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+// settings calendar time
+uint8_t cmd_p_calendar_add_back[BUFFER_SIZE] = { 101, 6, 3, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+uint8_t cmd_p_calendar_day_prev[BUFFER_SIZE] = { 101, 5, 5, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+uint8_t cmd_p_calendar_day_next[BUFFER_SIZE] = { 101, 5, 6, 1, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 bool nextion_array_compare(uint8_t *a, uint8_t *b) 
 {
@@ -299,6 +305,29 @@ void nextion_input_p_cal_time()
   else if (nextion_array_compare(cmd_p_set_cal_week_back, nextion.inputs_buff)) 
   {
     nextion.page_cur = P_SET_ADMIN;
+  }
+  else if (nextion_array_compare(cmd_p_goto_calendar_time0, nextion.inputs_buff)) 
+  {
+    nextion.page_cur = P_CAL_ADD;
+  }
+  else if (nextion_array_compare(cmd_p_calendar_day_prev, nextion.inputs_buff))
+  {
+    calendar.day_of_week_cur -= 1;
+    if (calendar.day_of_week_cur < 0) calendar.day_of_week_cur = 6;
+  }
+  else if (nextion_array_compare(cmd_p_calendar_day_next, nextion.inputs_buff))
+  {
+    calendar.day_of_week_cur += 1;
+    if (calendar.day_of_week_cur > 6) calendar.day_of_week_cur = 0;
+  }
+}
+
+void nextion_input_p_cal_add()
+{
+  if (0) {}
+  else if (nextion_array_compare(cmd_p_calendar_add_back, nextion.inputs_buff)) 
+  {
+    nextion.page_cur = P_CAL_TIME;
   }
 }
 
@@ -943,6 +972,143 @@ void nextion_update_page_cal_time(uint8_t force_refresh)
       Serial2.write(_buffer[i]);
     }
   }
+  // DAY
+  if (force_refresh || calendar.day_of_week_old != calendar.day_of_week_cur)
+  {
+    calendar.day_of_week_old = calendar.day_of_week_cur;
+    Serial.println(calendar.day_of_week_old);
+    Serial.println(calendar.day_of_week_cur);
+    Serial.println();
+    if (calendar.day_of_week_cur == 0)
+    {
+      uint8_t _buffer[] = { 0x74, 0x6D, 0x30, 0x30, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x44, 0x4F, 0x4D, 0x45, 0x4E, 0x49, 0x43, 0x41, 0x22, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+    else if (calendar.day_of_week_cur == 1)
+    {
+      uint8_t _buffer[] = { 0x74, 0x6D, 0x30, 0x30, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x4C, 0x55, 0x4E, 0x45, 0x44, 0x49, 0x22, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+    else if (calendar.day_of_week_cur == 2)
+    {
+      uint8_t _buffer[] = { 0x74, 0x6D, 0x30, 0x30, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x4D, 0x41, 0x52, 0x54, 0x45, 0x44, 0x49, 0x22, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+    else if (calendar.day_of_week_cur == 3)
+    {
+      uint8_t _buffer[] = { 0x74, 0x6D, 0x30, 0x30, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x4D, 0x45, 0x52, 0x43, 0x4F, 0x4C, 0x45, 0x44, 0x49, 0x22, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+    else if (calendar.day_of_week_cur == 4)
+    {
+      uint8_t _buffer[] = { 0x74, 0x6D, 0x30, 0x30, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x47, 0x49, 0x4F, 0x56, 0x45, 0x44, 0x49, 0x22, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+    else if (calendar.day_of_week_cur == 5)
+    {
+      uint8_t _buffer[] = { 0x74, 0x6D, 0x30, 0x30, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x56, 0x45, 0x4E, 0x45, 0x52, 0x44, 0x49, 0x22, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+    else if (calendar.day_of_week_cur == 6)
+    {
+      uint8_t _buffer[] = { 0x74, 0x6D, 0x30, 0x30, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x53, 0x41, 0x42, 0x41, 0x54, 0x4F, 0x22, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+  }
+}
+
+void nextion_update_page_cal_add(uint8_t force_refresh) 
+{
+  if (force_refresh) 
+  {
+    uint8_t _buffer[] = { 0x70, 0x61, 0x67, 0x65, 0x20, 0x70, 0x5F, 0x63, 0x61, 0x6C, 0x5F, 0x61, 0x64, 0x64, 0xff, 0xff, 0xff };
+    for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+    {
+      Serial2.write(_buffer[i]);
+    }
+  }
+  // DAY
+  if (force_refresh || calendar.day_of_week_old != calendar.day_of_week_cur)
+  {
+    calendar.day_of_week_old = calendar.day_of_week_cur;
+    if (calendar.day_of_week_cur == 0)
+    {
+      uint8_t _buffer[] = { 0x74, 0x6D, 0x30, 0x30, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x44, 0x4F, 0x4D, 0x45, 0x4E, 0x49, 0x43, 0x41, 0x22, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+    else if (calendar.day_of_week_cur == 1)
+    {
+      uint8_t _buffer[] = { 0x74, 0x6D, 0x30, 0x30, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x4C, 0x55, 0x4E, 0x45, 0x44, 0x49, 0x22, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+    else if (calendar.day_of_week_cur == 2)
+    {
+      uint8_t _buffer[] = { 0x74, 0x6D, 0x30, 0x30, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x4D, 0x41, 0x52, 0x54, 0x45, 0x44, 0x49, 0x22, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+    else if (calendar.day_of_week_cur == 3)
+    {
+      uint8_t _buffer[] = { 0x74, 0x6D, 0x30, 0x30, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x4D, 0x45, 0x52, 0x43, 0x4F, 0x4C, 0x45, 0x44, 0x49, 0x22, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+    else if (calendar.day_of_week_cur == 4)
+    {
+      uint8_t _buffer[] = { 0x74, 0x6D, 0x30, 0x30, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x47, 0x49, 0x4F, 0x56, 0x45, 0x44, 0x49, 0x22, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+    else if (calendar.day_of_week_cur == 5)
+    {
+      uint8_t _buffer[] = { 0x74, 0x6D, 0x30, 0x30, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x56, 0x45, 0x4E, 0x45, 0x52, 0x44, 0x49, 0x22, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+    else if (calendar.day_of_week_cur == 6)
+    {
+      uint8_t _buffer[] = { 0x74, 0x6D, 0x30, 0x30, 0x2E, 0x74, 0x78, 0x74, 0x3D, 0x22, 0x53, 0x41, 0x42, 0x41, 0x54, 0x4F, 0x22, 0xff, 0xff, 0xff };
+      for (uint8_t i = 0; i < sizeof(_buffer) / sizeof(uint8_t); i++) 
+      {
+        Serial2.write(_buffer[i]);
+      }
+    }
+  }
 }
 
 void nextion_eval_serial() 
@@ -953,6 +1119,7 @@ void nextion_eval_serial()
   else if (nextion.page_cur == P_POWER)                       nextion_input_p_power();
   else if (nextion.page_cur == P_CALENDAR)                    nextion_input_p_calendar();
   else if (nextion.page_cur == P_CAL_TIME)                    nextion_input_p_cal_time();
+  else if (nextion.page_cur == P_CAL_ADD)                     nextion_input_p_cal_add();
 }
 
 void nextion_inputs() 
@@ -994,6 +1161,7 @@ void nextion_update()
   else if (nextion.page_cur == P_POWER)                       nextion_update_page_power(force_refresh);
   else if (nextion.page_cur == P_CALENDAR)                    nextion_update_page_calendar(force_refresh);
   else if (nextion.page_cur == P_CAL_TIME)                    nextion_update_page_cal_time(force_refresh);
+  else if (nextion.page_cur == P_CAL_ADD)                     nextion_update_page_cal_add(force_refresh);
 }
 
 void nextion_manager()
