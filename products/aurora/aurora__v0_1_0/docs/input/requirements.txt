@@ -1,0 +1,56 @@
+L1. Aurora deve includere 1-3 generatori di ozono, con relativi ossigenatori
+L1. Aurora deve includere 3 sensori di ozono (sensore stanza, sensore interno sicurezza, sensore esterno allame)
+L1. Aurora deve includere 1-3 sensori di ossigeno
+L1. Aurora deve includere uno schermo touchscreen (HMI)
+L1. Aurora deve includere una micro SD
+L1. Aurora deve includere un pulsante di emergenza (spegne tutto il sistema di controllo, schermo incluso)
+L1. Aurora deve includere un pulsante di marcia (spegne tutto il sistema di controllo, schermo incluso)
+L2. Aurora deve includere 2 elettrovalvole
+
+# Funzionalità
+
+- Lettura sensore stanza
+- Lettura sensore interno sicurezza
+- Lettura sensore esterno allarme
+
+- Impostazione numero generatori da utilizzare
+
+- Calendario giornaliero
+- Calendario settimanale
+- Orologio
+
+- Impostazione ciclo lavoro
+
+- Password operatore
+- Password tecnico
+
+- Metodo avviamento (manuale, segnale esterno)
+- Sensore temperatura
+
+## Impostazioni
+	### Generatori (int)
+	### Tipo avvio (enum)
+		- Manuale
+		- Segnale esterno
+	### Tipo ciclo (enum)
+		- No ciclo
+		- Ciclo manuale
+			- Ozono target
+			- Ozono delta
+			- Tempo ciclo (1sec-infinito)
+		- Ciclo sensore
+			- Tempo lavoro
+			- Tempo pausa
+			- Numero cicli (1-ifinito)
+	### Calendario (bool)
+		- Giornaliero (edit, radio)
+		- Settimanale (edit, radio)
+	### Orologio (none)
+		- Data (edit)
+		- Tempo (edit)
+	### Allarmi (bool)
+		- Ozono interno (int)
+		- Ozono esterno (int)
+		- Temperatura (int)
+	### Sensori ossigeno (int)
+	### Micro SD (bool)
